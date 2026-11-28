@@ -1,7 +1,8 @@
 import type { AdminIdentityProvider } from "@/server/domain/admin-auth/repository/AdminIdentityProvider";
 
 export class GoogleAdminIdentityProvider implements AdminIdentityProvider {
-  constructor(private readonly config: { clientId: string; clientSecret: string; redirectUri: string }) {}
+  private readonly config: { clientId: string; clientSecret: string; redirectUri: string };
+  constructor(config: { clientId: string; clientSecret: string; redirectUri: string }) { this.config = config; }
 
   async getIdentity(code: string, verifier: string) {
     const body = new URLSearchParams({
@@ -22,11 +23,9 @@ export class GoogleAdminIdentityProvider implements AdminIdentityProvider {
     });
     if (!response.ok) throw new Error("Google 계정을 확인할 수 없습니다.");
     const data: unknown = await response.json();
-    if (!data || typeof data !== "object" || !("sub" in data) || !("email" in data) ||
-        !("email_verified" in data) || typeof data.sub !== "string" ||
-        typeof data.email !== "string" || typeof data.email_verified !== "boolean") {
+    if (!data || typeof data !== "object" || !("sub" in data) || typeof data.sub !== "string" || !data.sub) {
       throw new Error("Google 계정 정보가 올바르지 않습니다.");
     }
-    return { subject: data.sub, email: data.email, emailVerified: data.email_verified };
+    return { subject: data.sub, email: "email" in data && typeof data.email === "string" ? data.email : "", emailVerified: "email_verified" in data && data.email_verified === true };
   }
 }
