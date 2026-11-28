@@ -28,3 +28,14 @@ test("missing names retain role labels without inventing a couple", () => {
   assert.equal(couple.groom.givenName, "");
   assert.equal(formatCoupleNames(couple, "givenName"), "신랑 & 신부");
 });
+
+
+test("family display contains names only, in parent order", () => {
+  const family = exports.getFamilyNames([
+    { role: "brideMother", name: " 신부모 " , accountNumber: "private" },
+    { role: "groomMother", name: "신랑모", accountNumber: "private" },
+    { role: "groomFather", name: "신랑부", accountNumber: "private" },
+  ]);
+  assert.deepEqual(family, { groomParents: ["신랑부", "신랑모"], brideParents: ["신부모"] });
+  assert.equal(JSON.stringify(family).includes("private"), false);
+});
