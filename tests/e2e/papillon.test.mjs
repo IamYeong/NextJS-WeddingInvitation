@@ -72,11 +72,11 @@ test('Papillon assets, interactions and isolated administrator workflow', { time
       await img.scrollIntoViewIfNeeded();
       await img.evaluate(async node => { await node.decode(); if (!node.naturalWidth) throw new Error('Handwriting image did not load'); });
     }
-    await page.evaluate(() => scrollTo(0, 0));
+    await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
     await page.waitForTimeout(100);
     const envelope = page.locator('[class*=Cover_envelopeViewport]');
     assert.equal(await envelope.evaluate(e => getComputedStyle(e).visibility), 'visible');
-    await page.evaluate(() => scrollTo(0, 200));
+    await page.evaluate(() => scrollTo({ top: 200, behavior: "instant" }));
     await page.waitForTimeout(100);
     assert.ok(Math.abs(await envelope.evaluate(e => e.firstElementChild.getBoundingClientRect().top) - 527.47) < 2);
     await page.getByRole('button', { name: '축하 연락하기', exact: true }).click();
@@ -137,6 +137,7 @@ test('Papillon assets, interactions and isolated administrator workflow', { time
     const bounds = await book.boundingBox();
     assert.ok(Math.abs(bounds.width - 430) < 1 && bounds.height < 1000, 'desktop content uses the card width');
 
+    await context.route('**/api/admin/media', route => route.fulfill({ json: { items: [{ id: 'drive-fixture', name: 'Drive 테스트', url: '/api/admin/media/drive-fixture/thumbnail', alt: 'Drive 테스트', type: 'image', thumbnailUrl: null }], nextCursor: null } }));
     await context.addCookies([{ name: 'admin_session', value: sessionCookie(), url: origin }]);
     await page.goto(`${origin}/admin`, { waitUntil: 'load' });
     await page.getByRole('button', { name: '포토북', exact: true }).click();
@@ -152,6 +153,20 @@ test('Papillon assets, interactions and isolated administrator workflow', { time
     const data = await response.json();
     assert.equal(data.sections[0].component, 'invitation');
     assert.equal(data.sections.find(section => section.component === 'photo-book').media[5].alt, '테스트 사진');
+    await page.getByRole('button', { name: '초대의 글과 프로필', exact: true }).click();
+    await page.getByRole('button', { name: '신부 사진 URL 교체' }).click();
+    await page.getByRole('button', { name: '웨딩 미디어', exact: true }).click();
+    assert.equal(await page.getByRole('button', { name: 'URL 교체', exact: true }).count(), 0);
+    await page.getByRole('button', { name: '초대의 글과 프로필', exact: true }).click();
+    await page.getByRole('button', { name: '신부 사진 URL 교체' }).click();
+    await page.getByRole('button', { name: 'Drive 사진·영상 찾기' }).click();
+    await page.getByRole('button', { name: '신부 사진 제거' }).click();
+    assert.equal(await page.getByRole('button', { name: 'URL 교체', exact: true }).count(), 0);
+    await page.getByRole('button', { name: '신랑 사진 URL 교체' }).click();
+    await page.locator('[class*=admin_mediaItem]').filter({ hasText: 'Drive 테스트' }).click();
+    assert.equal(await page.getByRole('button', { name: 'URL 교체', exact: true }).count(), 0);
+    await page.locator('[class*=admin_mediaItem]').filter({ hasText: 'Drive 테스트' }).click();
+    await page.reload({ waitUntil: 'load' });
     await page.getByRole('button', { name: '초대의 글과 프로필', exact: true }).click();
     await page.getByRole('button', { name: '신부 사진 URL 교체' }).click();
     await page.getByLabel('공개 사진·영상 URL').fill('https://images.example.test/bride.webp');

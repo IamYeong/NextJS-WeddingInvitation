@@ -16,7 +16,10 @@ export default function SectionEditor({ section, onChange, onRemove }: {
   const [replacing, setReplacing] = useState<number | null>(null);
   if (!section) return <section className={styles.detail}><p>목록에서 편집할 섹션을 선택해 주세요.</p></section>;
   const definition = sectionCatalog[section.component];
-  function update(media: EditorMedia[]) { if (section) onChange({ ...section, media }); }
+  function update(media: EditorMedia[]) {
+    setReplacing(null);
+    if (section) onChange({ ...section, media });
+  }
   function move(index: number, delta: number) {
     if (!section) return;
     const target = index + delta;
