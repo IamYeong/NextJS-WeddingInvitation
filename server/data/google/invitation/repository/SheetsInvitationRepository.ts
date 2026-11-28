@@ -1,6 +1,6 @@
 import type { Invitation } from "@/server/domain/invitation/entity/Invitation";
 import type { InvitationRepository } from "@/server/domain/invitation/repository/InvitationRepository";
-import { GoogleSheetsClient } from "@/server/data/sheet/GoogleSheetsClient";
+import { GoogleSheetsClient } from "@/server/data/google/shared/GoogleSheetsClient";
 
 export class SheetsInvitationRepository implements InvitationRepository {
   constructor(private readonly sheets: GoogleSheetsClient) {}

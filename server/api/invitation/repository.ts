@@ -3,7 +3,7 @@ import { join } from "node:path";
 import type { InvitationRepository } from "@/server/domain/invitation/repository/InvitationRepository";
 import { SqliteInvitationRepository } from "@/server/data/local/invitation/repository/SqliteInvitationRepository";
 import { SheetsInvitationRepository } from "@/server/data/google/invitation/repository/SheetsInvitationRepository";
-import { GoogleSheetsClient, getGoogleSheetsConfig } from "@/server/data/sheet/GoogleSheetsClient";
+import { GoogleSheetsClient, getGoogleSheetsConfig } from "@/server/data/google/shared/GoogleSheetsClient";
 
 let repository: InvitationRepository | undefined;
 export function getInvitationRepository(): InvitationRepository {

@@ -1,0 +1,14 @@
+.invitation { padding: 35px 16px 100px; text-align: center; color: #111; }
+.title { margin: 0 0 30px; font: 400 28px/1.2 var(--papillon-display-font, Georgia, serif); }
+.message { max-width: 310px; margin: 0 auto; white-space: pre-line; font-size: 14px; line-height: 2; word-break: keep-all; }
+.handwriting { display: block; width: 77%; max-width: 330px; height: auto; margin: 0 auto; mix-blend-mode: multiply; }
+.portraits { display: flex; justify-content: center; gap: 50px; margin: 40px -16px 35px; padding: 42px 0; border-block: 1px solid #ddd; }
+.person { display: grid; justify-items: center; gap: 10px; width: 100px; font-size: 14px; }
+.label { font: 400 16px var(--papillon-display-font, Georgia, serif); }
+.portrait { width: 90px; height: 90px; object-fit: cover; border-radius: 50%; }
+.family { font-size: 14px; line-height: 1.9; }
+.family p { margin: 0; }
+.family strong { margin-left: 8px; }
+.divider { width: 26px; height: 1px; margin: 36px auto; background: #111; }
+.details { margin: 0; font-size: 14px; line-height: 2; }
+.contact { display: inline-flex; justify-content: center; align-items: center; min-width: 180px; min-height: 44px; margin-top: 40px; background: #353535; color: white; text-decoration: none; font-size: 14px; font-weight: 600; }

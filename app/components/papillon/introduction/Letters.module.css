@@ -1,0 +1,8 @@
+.section { padding: 20% 8%; background: #fff; text-align: center; }
+.section h2 { margin: 0 0 18%; font: 400 28px/1.2 var(--papillon-display-font, Georgia, serif); }
+.letter + .letter { margin-top: 20%; }
+.letter h3 { margin: 0 0 9%; font: 400 20px/1.2 var(--papillon-display-font, Georgia, serif); }
+.letter img { display: block; width: 85%; height: auto; margin: 0 auto; mix-blend-mode: multiply; }
+.message { white-space: pre-line; word-break: keep-all; font-size: 14px; line-height: 2; }
+.sender { margin: 9% 0 0; font-size: 13px; }
+.sender span { font: 400 15px var(--papillon-display-font, Georgia, serif); }

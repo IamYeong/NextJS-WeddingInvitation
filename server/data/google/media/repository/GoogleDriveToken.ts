@@ -1,5 +1,5 @@
 import { createSign } from "node:crypto";
-import { parseServiceAccountKey, normalizeServiceAccountPrivateKey } from "@/server/data/sheet/parseServiceAccountKey";
+import { parseServiceAccountKey, normalizeServiceAccountPrivateKey } from "@/server/data/google/shared/parseServiceAccountKey";
 
 export class GoogleDriveToken {
   private cached?: { value: string; expires: number };
