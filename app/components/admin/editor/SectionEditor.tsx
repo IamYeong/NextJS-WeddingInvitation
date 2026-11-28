@@ -41,7 +41,7 @@ export default function SectionEditor({ section, onChange, onRemove }: {
         <button type="button" onClick={() => { setReplacing(null); update(section.media.filter((_, i) => i !== index)); }} aria-label={`${item.alt || `미디어 ${index + 1}`} 제거`}>×</button></div>
       </div>)}</div>
       {replacing !== null ? <MediaUrlInput key={`replace-${section.id}-${replacing}`} accepts={definition.accept} selected={section.media} max={definition.maxMedia} onChange={update} replaceIndex={replacing} onCancel={() => setReplacing(null)} /> : <MediaUrlInput key={`url-${section.id}`} accepts={definition.accept} selected={section.media} max={definition.maxMedia} onChange={update} />}
-      <p className={styles.hint}>Drive 파일은 목록과 미리보기만 확인할 수 있습니다. 공개 저장소 연결 전에는 Drive 선택 항목을 적용할 수 없으므로 공개 URL을 사용해 주세요.</p>
+      <p className={styles.hint}>Drive 사진은 적용한 뒤 청첩장에 표시됩니다. 영상은 공개 URL을 사용해 주세요.</p>
       <button className={styles.secondary} type="button" onClick={() => setPicking(!picking)}>Drive 사진·영상 찾기</button>
       {picking && <MediaPicker key={section.id} accepts={definition.accept} selected={section.media} max={definition.maxMedia} onChange={update} onClose={() => setPicking(false)} />}
     </> : <p className={styles.hint}>이 섹션은 별도 사진 선택이 필요하지 않습니다.</p>}

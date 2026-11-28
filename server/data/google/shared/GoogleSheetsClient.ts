@@ -82,6 +82,7 @@ export class GoogleSheetsClient {
       `https://sheets.googleapis.com/v4/spreadsheets${path}`,
       {
         ...init,
+        cache: "no-store",
         headers: {
           Authorization: `Bearer ${accessToken}`,
           "Content-Type": "application/json",
