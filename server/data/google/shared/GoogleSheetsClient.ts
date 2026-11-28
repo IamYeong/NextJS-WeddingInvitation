@@ -55,9 +55,9 @@ export class GoogleSheetsClient {
     );
   }
 
-  async appendValues(range: string, values: string[][]) {
+  async appendValues(range: string, values: string[][], options: { inputOption?: "USER_ENTERED" | "RAW"; insertDataOption?: "INSERT_ROWS" | "OVERWRITE" } = {}) {
     await this.request(
-      `/${this.config.spreadsheetId}/values/${this.getRange(range)}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`,
+      `/${this.config.spreadsheetId}/values/${this.getRange(range)}:append?valueInputOption=${options.inputOption ?? "USER_ENTERED"}&insertDataOption=${options.insertDataOption ?? "INSERT_ROWS"}`,
       {
         method: "POST",
         body: JSON.stringify({
