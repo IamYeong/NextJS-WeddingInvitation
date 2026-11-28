@@ -20,7 +20,7 @@
 .add { display: grid; gap: 8px; color: #555; font-size: 13px; }
 .add select { padding: 12px; border: 1px solid #ccc; background: #fff; }
 .textButton { border: 0; background: transparent; text-decoration: underline; color: #666; cursor: pointer; }
-.chosen { display: grid; grid-template-columns: repeat(auto-fill, minmax(75px, 1fr)); gap: 8px; margin: 20px 0; }
+.chosen { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; margin: 20px 0; }
 .chosen > div { position: relative; aspect-ratio: 1; background: #ddd; display: grid; place-items: center; }
 .chosen img { width: 100%; height: 100%; object-fit: cover; }
 .mediaControls { position: absolute; top: 0; right: 0; display: flex; }
