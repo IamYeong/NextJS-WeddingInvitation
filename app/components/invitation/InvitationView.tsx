@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { LetterMode } from "@/app/components/papillon/introduction/HandwritingToggle";
+import BackgroundMusic from "@/app/components/papillon/music/BackgroundMusic";
 import Cover from "@/app/components/papillon/introduction/Cover";
 import Invitation from "@/app/components/papillon/introduction/Invitation";
 import Letters from "@/app/components/papillon/introduction/Letters";
@@ -25,7 +26,7 @@ export default function InvitationView({ sections, couple, family, preview = fal
   const brideParents = family?.brideParents.join(" · ") ?? "";
   const groom = { name: couple.groom.fullName || "신랑", familyDescription: groomParents ? `${groomParents}의 아들` : undefined };
   const bride = { name: couple.bride.fullName || "신부", familyDescription: brideParents ? `${brideParents}의 딸` : undefined };
-  return <div className={styles.page}>{sections.map(section => {
+  return <div className={styles.page}>{!preview && <BackgroundMusic />}{sections.map(section => {
     const media = section.media.map(item => ({ id: item.id, src: item.url, alt: item.alt, type: item.type }));
     const photo = (index: number) => media[index] ? { src: media[index].src, alt: media[index].alt } : undefined;
     const nodes: Record<string, React.ReactNode> = {
