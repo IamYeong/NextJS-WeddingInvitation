@@ -1,8 +1,8 @@
-.invitation { padding: 35px 16px 100px; text-align: center; color: #111; }
-.title { margin: 0 0 30px; font: 400 28px/1.2 var(--papillon-display-font, Georgia, serif); }
+.invitation { position: relative; padding: 20cqw 0 90px; text-align: center; color: #111; }
+.title { margin: 0 0 9cqw; font: 700 15px/1.2 var(--papillon-display-font, Georgia, serif); text-transform: uppercase; letter-spacing: .1em; }
 .message { max-width: 310px; margin: 0 auto; white-space: pre-line; font-size: 14px; line-height: 2; word-break: keep-all; }
 .handwriting { display: block; width: 77%; max-width: 330px; height: auto; margin: 0 auto; mix-blend-mode: multiply; }
-.portraits { display: flex; justify-content: center; gap: 50px; margin: 40px -16px 35px; padding: 42px 0; border-block: 1px solid #ddd; }
+.portraits { display: flex; justify-content: center; gap: 17cqw; margin: 9cqw 0; padding: 10cqw 0; background: #f5f5f5; }
 .person { display: grid; justify-items: center; gap: 10px; width: 100px; font-size: 14px; }
 .label { font: 400 16px var(--papillon-display-font, Georgia, serif); }
 .portrait { width: 90px; height: 90px; object-fit: cover; border-radius: 50%; }

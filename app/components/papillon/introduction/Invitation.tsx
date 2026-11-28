@@ -1,4 +1,5 @@
 import type { Person, Photo } from "./types";
+import HandwritingToggle, { type LetterMode } from "./HandwritingToggle";
 import styles from "./Invitation.module.css";
 
 type Props = {
@@ -9,6 +10,8 @@ type Props = {
   date: string;
   venue: string;
   contactHref?: string;
+  mode: LetterMode;
+  onModeChange: (mode: LetterMode) => void;
 };
 
 function Portrait({ label, person }: { label: string; person: Person }) {
@@ -19,10 +22,11 @@ function Portrait({ label, person }: { label: string; person: Person }) {
   </div>;
 }
 
-export default function Invitation({ groom, bride, message, handwrittenMessage, date, venue, contactHref }: Props) {
+export default function Invitation({ groom, bride, message, handwrittenMessage, date, venue, contactHref, mode, onModeChange }: Props) {
   return <section className={styles.invitation} aria-labelledby="papillon-invitation-title">
+    <HandwritingToggle mode={mode} onChange={onModeChange} />
     <h2 id="papillon-invitation-title" className={styles.title}>Invitation</h2>
-    {handwrittenMessage
+    {handwrittenMessage && mode === "handwriting"
       ? <img className={styles.handwriting} src={handwrittenMessage.src} alt={handwrittenMessage.alt} loading="lazy" />
       : <p className={styles.message}>{message}</p>}
     <div className={styles.portraits}>
