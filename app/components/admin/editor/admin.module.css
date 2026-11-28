@@ -43,3 +43,7 @@
 .error { color: #a12f2f; }
 .notice { color: #3b6542; }
 @media (max-width: 680px) { .shell { padding: 28px 16px 80px; } .editor { grid-template-columns: 1fr; } .listPanel, .detail, .singlePreview, .fullPreview { padding: 18px; } }
+
+.urlForm { display: grid; gap: 8px; margin: 16px 0; }
+.urlForm label { display: grid; gap: 4px; }
+.urlForm input, .urlForm select { width: 100%; min-height: 44px; padding: 8px; }
