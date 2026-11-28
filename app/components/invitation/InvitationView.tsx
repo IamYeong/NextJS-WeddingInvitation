@@ -25,7 +25,7 @@ export default function InvitationView({ sections, couple, preview = false }: { 
     const photo = (index: number) => media[index] ? { src: media[index].src, alt: media[index].alt } : undefined;
     const nodes: Record<string, React.ReactNode> = {
       cover: <Cover groom={groom} bride={bride} photo={photo(0)} date={wedding.date} venue={wedding.venue} />,
-      invitation: <Invitation groom={{ ...groom, photo: photo(0) }} bride={{ ...bride, photo: photo(1) }} message={wedding.overview.message} date={wedding.date} venue={wedding.venue} />,
+      invitation: <Invitation groom={{ ...groom, photo: photo(0) }} bride={{ ...bride, photo: photo(1) }} message={wedding.overview.message} handwrittenMessage={photo(2)} date={wedding.date} venue={wedding.venue} />,
       media: <WeddingMedia media={media[0]} />,
       letters: <Letters groom={{ image: photo(0) }} bride={{ image: photo(1) }} />,
       calendar: <Calendar year={wedding.year} month={wedding.month} day={wedding.day} groomName={groom.name} brideName={bride.name} />,
