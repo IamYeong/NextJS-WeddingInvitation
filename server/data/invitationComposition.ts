@@ -10,11 +10,9 @@ import { GoogleDriveMediaLibrary } from "@/server/data/google/media/repository/G
 let repository: InvitationRepository | undefined;
 export function getInvitationRepository(): InvitationRepository {
   if (repository) return repository;
-  const driver = process.env.INVITATION_STORAGE ?? (process.env.VERCEL ? "sheets" : "sqlite");
+  const driver = process.env.INVITATION_STORAGE ?? "sheets";
   if (driver === "sheets") {
-    const sheet = process.env.GOOGLE_SHEETS_INVITATION;
-    if (!sheet) throw new Error("GOOGLE_SHEETS_INVITATION 설정이 필요합니다.");
-    repository = new SheetsInvitationRepository(new GoogleSheetsClient(getGoogleSheetsConfig(sheet)));
+    repository = new SheetsInvitationRepository(new GoogleSheetsClient(getGoogleSheetsConfig("database")));
   } else if (driver === "sqlite" && !process.env.VERCEL) {
     repository = new SqliteInvitationRepository(process.env.INVITATION_SQLITE_PATH || join(process.cwd(), ".data", "invitation.sqlite"));
   } else throw new Error("지원하지 않거나 영속성을 보장할 수 없는 저장소 설정입니다.");
