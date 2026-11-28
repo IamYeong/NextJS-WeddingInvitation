@@ -79,6 +79,9 @@ test('Papillon assets, interactions and isolated administrator workflow', { time
     await page.evaluate(() => scrollTo(0, 200));
     await page.waitForTimeout(100);
     assert.ok(Math.abs(await envelope.evaluate(e => e.firstElementChild.getBoundingClientRect().top) - 527.47) < 2);
+    await page.getByRole('button', { name: '축하 연락하기', exact: true }).click();
+    assert.equal(await page.getByText('연락처를 준비하고 있습니다.').isVisible(), true);
+    await page.keyboard.press('Escape');
     await page.getByRole('button', { name: '텍스트', exact: true }).first().click();
     await page.waitForFunction(() => [...document.querySelectorAll('button')].filter(e => e.textContent === '텍스트').every(e => e.getAttribute('aria-pressed') === 'true'));
     assert.equal(await page.locator('img[alt*="손글씨"]').count(), 0);
@@ -106,6 +109,27 @@ test('Papillon assets, interactions and isolated administrator workflow', { time
     await page.reload({ waitUntil: 'load' });
     await page.waitForFunction(() => document.querySelector('[aria-label="하트 눌러 축하하기"]')?.textContent.trim() === '2');
     assert.equal(await heart.innerText(), '2');
+
+    await page.getByRole('button', { name: '카카오톡', exact: true }).click();
+    assert.equal(await page.getByText('카카오톡 공유를 준비하고 있어요. 링크 복사를 이용해 주세요.').isVisible(), true);
+    const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    await mobile.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+    const mobilePage = await mobile.newPage();
+    await mobilePage.goto(origin, { waitUntil: 'load' });
+    await mobilePage.waitForTimeout(500);
+    await mobilePage.getByRole('button', { name: '썸네일', exact: true }).click();
+    const main = mobilePage.locator('[class*=PhotoBook_mainPhoto]');
+    await main.scrollIntoViewIfNeeded();
+    const box = await main.boundingBox();
+    const cdp = await mobile.newCDPSession(mobilePage);
+    const y = Math.min(780, Math.max(50, box.y + Math.min(box.height / 2, 200)));
+    const x = box.x + box.width * .7;
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x - 110, y }] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    assert.equal(await mobilePage.getByRole('button', { name: '사진 2 선택' }).getAttribute('aria-pressed'), 'true');
+    assert.equal(await mobilePage.locator('dialog[open]').count(), 0);
+    await mobile.close();
 
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.reload({ waitUntil: 'load' });
