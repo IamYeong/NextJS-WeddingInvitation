@@ -1,6 +1,6 @@
-.book { position: relative; text-align: center; background: #fff; padding: 20cqw 0; color: #111; }
+.book { position: relative; text-align: center; background: #fff; padding: 90px 0; color: #111; }
 .book h2 { margin: 0 0 8cqw; font: 700 15px/1.2 var(--papillon-display-font, Georgia, serif); letter-spacing: .1em; }
-.navigation { display: flex; justify-content: center; align-items: center; gap: 2px; margin: 0 8% 6cqw; }
+.navigation { display: flex; justify-content: center; align-items: center; gap: 2px; margin: 0 8% calc(12cqw - 4px); }
 .navigation button, .viewerNav button { border: 0; background: none; color: inherit; min-width: 40px; min-height: 44px; font: 15px var(--papillon-display-font, Georgia, serif); cursor: pointer; }
 .navigation button[aria-current="page"] { text-decoration: underline; text-underline-offset: 5px; }
 .navigation button:disabled { opacity: .25; cursor: default; }
