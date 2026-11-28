@@ -5,14 +5,31 @@ import { deriveAdminSessionKey, signAdminSession, verifyAdminSession } from "@/s
 import { authorizeAdmin } from "@/server/domain/admin-auth/usecase/authorizeAdmin";
 
 const sessionSeconds = 8 * 60 * 60;
-function config() {
-  const clientId = process.env.GOOGLE_CLIENT_ID?.trim();
+function adminOrigin(value: string): string {
+  const parsed = new URL(value);
+  if (![parsed.origin, `${parsed.origin}/`].includes(value) || (parsed.protocol !== "https:" && !(parsed.protocol === "http:" && ["localhost", "127.0.0.1"].includes(parsed.hostname)))) throw new Error();
+  return parsed.origin;
+}
+export function getAdminSetupIssues(): string[] {
+  const issues: string[] = [];
+  if (!process.env.GOOGLE_CLIENT_ID?.trim()) issues.push("GOOGLE_CLIENT_ID가 설정되지 않았습니다.");
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim();
-  const allowedEmail = process.env.ADMIN_GOOGLE_EMAIL?.trim();
+  if (!clientSecret || clientSecret.length < 16) issues.push("GOOGLE_CLIENT_SECRET이 없거나 너무 짧습니다.");
+  if (!process.env.ADMIN_GOOGLE_EMAIL?.trim()) issues.push("ADMIN_GOOGLE_EMAIL이 설정되지 않았습니다.");
   const origin = process.env.ADMIN_OAUTH_ORIGIN?.trim();
-  if (!clientId || !clientSecret || clientSecret.length < 16 || !allowedEmail || !origin) throw new Error("관리자 인증 설정이 필요합니다.");
+  try {
+    if (!origin) throw new Error();
+    adminOrigin(origin);
+  } catch { issues.push("ADMIN_OAUTH_ORIGIN은 경로 없는 HTTPS 주소여야 합니다."); }
+  return issues;
+}
+function config() {
+  if (getAdminSetupIssues().length) throw new Error("관리자 인증 설정이 필요합니다.");
+  const clientId = process.env.GOOGLE_CLIENT_ID!.trim();
+  const clientSecret = process.env.GOOGLE_CLIENT_SECRET!.trim();
+  const allowedEmail = process.env.ADMIN_GOOGLE_EMAIL!.trim();
+  const origin = adminOrigin(process.env.ADMIN_OAUTH_ORIGIN!.trim());
   const parsed = new URL(origin);
-  if (parsed.origin !== origin || (parsed.protocol !== "https:" && !(parsed.protocol === "http:" && ["localhost", "127.0.0.1"].includes(parsed.hostname)))) throw new Error("관리자 인증 주소가 올바르지 않습니다.");
   return { clientId, clientSecret, allowedEmail, origin, redirectUri: `${origin}/api/admin/auth/callback`, secure: parsed.protocol === "https:" };
 }
 function equal(left: string, right: string) {
