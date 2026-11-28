@@ -15,18 +15,23 @@ export default function Guestbook() {
   const [content, setContent] = useState("");
   const [writing, setWriting] = useState(false);
   const [notice, setNotice] = useState("");
+  const [guestStatus, setGuestStatus] = useState<"loading" | "ready" | "error">("loading");
   const [submitting, setSubmitting] = useState(false);
   const pages = Math.max(1, Math.ceil(messages.length / pageSize));
   useEffect(() => {
     const controller = new AbortController();
     async function load() {
-      try {
-        const [comments, current] = await Promise.all([
-          guestbookClient.list.query(undefined, { signal: controller.signal }),
-          guestbookClient.current.query(undefined, { signal: controller.signal }),
-        ]);
-        setMessages(comments.comments); setGuest(current.guest);
-      } catch { if (!controller.signal.aborted) setNotice("방명록을 불러오지 못했어요."); }
+      const [comments, current] = await Promise.allSettled([
+        guestbookClient.list.query(undefined, { signal: controller.signal }),
+        guestbookClient.current.query(undefined, { signal: controller.signal }),
+      ]);
+      if (controller.signal.aborted) return;
+      if (comments.status === "fulfilled") setMessages(comments.value.comments);
+      else setNotice("방명록을 불러오지 못했어요.");
+      if (current.status === "fulfilled") {
+        setGuest(current.value.guest);
+        setGuestStatus("ready");
+      } else setGuestStatus("error");
     }
     void load();
     return () => controller.abort();
@@ -51,7 +56,7 @@ export default function Guestbook() {
     <div className={styles.list}>{messages.slice((page - 1) * pageSize, page * pageSize).map(message =>
       <article key={message.id} className={styles.card}><p>{message.content}</p><strong>{message.authorNickname}</strong></article>)}</div>
     <button className={styles.writeButton} type="button" onClick={() => setWriting(!writing)} aria-expanded={writing}>{writing ? "닫기" : "축하 메시지 남기기"}</button>
-    {writing && (guest && guest.provider !== "anonymous" ? <form onSubmit={submit} className={styles.form}>
+    {writing && (guestStatus === "loading" ? <p role="status">로그인 상태를 확인하고 있어요.</p> : guestStatus === "error" ? <p role="status">로그인 상태를 확인하지 못했어요. 새로고침 후 다시 시도해주세요.</p> : guest && guest.provider !== "anonymous" ? <form onSubmit={submit} className={styles.form}>
       <label htmlFor="papillon-message">축하 메시지</label>
       <textarea id="papillon-message" value={content} onChange={event => setContent(event.target.value)} maxLength={500} required />
       <button disabled={submitting} type="submit">등록</button>
