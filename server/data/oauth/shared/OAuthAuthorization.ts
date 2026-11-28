@@ -1,26 +1,5 @@
-import { AuthProvider } from "@/server/domain/guestbook/entity/Guest";
-
-export type OAuthProvider = Exclude<AuthProvider, "anonymous">;
-
-export type OAuthTokenResponse = {
-  access_token: string;
-  token_type?: string;
-  expires_in?: number;
-  refresh_token?: string;
-  scope?: string;
-};
-
-export type OAuthAuthorizationRepository = {
-  readonly provider: OAuthProvider;
-  createAuthorizationUrl(params: {
-    origin: string;
-    state: string;
-  }): URL;
-  requestAccessToken(params: {
-    origin: string;
-    code: string;
-  }): Promise<OAuthTokenResponse>;
-};
+import type { OAuthProvider, OAuthTokenResponse } from "@/server/domain/auth/entity/OAuthIdentity";
+import type { OAuthAuthorizationRepository } from "@/server/domain/auth/repository/OAuthAuthorizationRepository";
 
 export abstract class OAuthAuthorizationRepositoryBase
   implements OAuthAuthorizationRepository

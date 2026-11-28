@@ -1,16 +1,16 @@
-import type { FamilyAccountRepository } from "@/server/domain/repository/FamilyAccountRepository";
-import { FamilyAccountRepositoryImpl } from "./sheet/FamilyAccountRepositoryImpl";
-import { CommentRepository } from "@/server/domain/repository/CommentRepository";
-import { CommentRepositoryImpl } from "./sheet/CommentRepositoryImpl";
+import type { FamilyAccountRepository } from "@/server/domain/family-accounts/repository/FamilyAccountRepository";
+import { FamilyAccountRepositoryImpl } from "./google/family-accounts/repository/FamilyAccountRepositoryImpl";
+import { CommentRepository } from "@/server/domain/guestbook/repository/CommentRepository";
+import { CommentRepositoryImpl } from "./google/guestbook/repository/CommentRepositoryImpl";
 import {
   getGoogleSheetsConfig,
   GoogleSheetsClient,
-} from "./sheet/GoogleSheetsClient";
+} from "./google/shared/GoogleSheetsClient";
 import { createOAuthAuthorizationRepositories } from "./oauth/createOAuthAuthorizationRepositories";
-import { GoogleOAuthUserRepository } from "./oauth/google/GoogleOAuthUserRepository";
-import { GuestRepositoryImpl } from "./oauth/GuestRepositoryImpl";
-import { KakaoOAuthUserRepository } from "./oauth/kakao/KakaoOAuthUserRepository";
-import { NaverOAuthUserRepository } from "./oauth/naver/NaverOAuthUserRepository";
+import { GoogleOAuthUserRepository } from "./google/auth/repository/GoogleOAuthUserRepository";
+import { GuestRepositoryImpl } from "./local/guest/repository/GuestRepositoryImpl";
+import { KakaoOAuthUserRepository } from "./kakao/auth/repository/KakaoOAuthUserRepository";
+import { NaverOAuthUserRepository } from "./naver/auth/repository/NaverOAuthUserRepository";
 
 export function createRepositories() {
   const guestRepository = new GuestRepositoryImpl([

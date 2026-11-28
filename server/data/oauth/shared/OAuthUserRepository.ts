@@ -1,12 +1,6 @@
-import { AuthProvider } from "@/server/domain/guestbook/entity/Guest";
-
-export type OAuthProvider = Exclude<AuthProvider, "anonymous">;
-
-export type OAuthUserInfo = {
-  provider: OAuthProvider;
-  oauthUserId: string;
-  nickname?: string;
-};
+import type { OAuthProvider, OAuthUserInfo } from "@/server/domain/auth/entity/OAuthIdentity";
+import type { OAuthUserInfoRepository } from "@/server/domain/auth/repository/OAuthUserInfoRepository";
+export type { OAuthUserInfo } from "@/server/domain/auth/entity/OAuthIdentity";
 
 export abstract class OAuthRepositoryBase {
   protected createId(prefix: string) {
@@ -20,7 +14,7 @@ export abstract class OAuthRepositoryBase {
 
 export abstract class OAuthUserRepository<
   TUserInfoResponse,
-> extends OAuthRepositoryBase {
+> extends OAuthRepositoryBase implements OAuthUserInfoRepository {
   abstract readonly provider: OAuthProvider;
   protected abstract readonly userInfoUrl: string;
   protected abstract validateConfig(): void;

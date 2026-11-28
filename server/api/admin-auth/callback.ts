@@ -1,0 +1,28 @@
+import { NextRequest, NextResponse } from "next/server";
+import { getAdminAuthService } from "@/server/data/adminComposition";
+import { ADMIN_SESSION_COOKIE } from "./session";
+
+export async function completeAdminLogin(request: NextRequest) {
+  const service = getAdminAuthService();
+  let origin: string;
+  try { origin = service.origin(); }
+  catch { return NextResponse.json({ message: "관리자 인증 설정이 필요합니다." }, { status: 503 }); }
+  const denied = () => {
+    const response = NextResponse.redirect(new URL("/admin?auth=denied", origin));
+    response.cookies.delete("admin_oauth_state");
+    response.cookies.delete("admin_oauth_verifier");
+    response.cookies.delete(ADMIN_SESSION_COOKIE);
+    response.headers.set("Cache-Control", "no-store");
+    return response;
+  };
+  try {
+    const session = await service.complete({ code: request.nextUrl.searchParams.get("code") ?? "", state: request.nextUrl.searchParams.get("state") ?? "", expectedState: request.cookies.get("admin_oauth_state")?.value ?? "", verifier: request.cookies.get("admin_oauth_verifier")?.value ?? "" });
+    if (!session) return denied();
+    const response = NextResponse.redirect(new URL("/admin", origin));
+    response.cookies.set(ADMIN_SESSION_COOKIE, session.value, { httpOnly: true, secure: session.secure, sameSite: "lax", path: "/", maxAge: session.maxAge });
+    response.cookies.delete("admin_oauth_state");
+    response.cookies.delete("admin_oauth_verifier");
+    response.headers.set("Cache-Control", "no-store");
+    return response;
+  } catch { return denied(); }
+}

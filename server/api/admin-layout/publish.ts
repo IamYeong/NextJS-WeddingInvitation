@@ -1,0 +1,35 @@
+import { getAdminAuthService } from "@/server/data/adminComposition";
+import { getAdminSession } from "@/server/api/admin-auth/session";
+import { getInvitationRepository } from "@/server/api/invitation/repository";
+import { createPublishInvitation } from "@/server/domain/invitation/usecase/publishInvitation";
+import { sectionCatalog } from "@/server/domain/invitation/entity/catalog";
+import type { InvitationSection } from "@/server/domain/invitation/entity/Invitation";
+
+export async function publishLayout(request: Request) {
+  if (!await getAdminSession()) return Response.json({ message: "관리자 로그인이 필요합니다." }, { status: 401 });
+  if (!getAdminAuthService().isTrustedOrigin(request.headers.get("origin"))) return Response.json({ message: "요청이 거부되었습니다." }, { status: 403 });
+  let sections: InvitationSection[];
+  try {
+    const data: unknown = await request.json();
+    if (!data || typeof data !== "object" || !("sections" in data) || !Array.isArray(data.sections)) throw new Error();
+    sections = data.sections as InvitationSection[];
+    const components = new Set<string>();
+    for (const item of sections) {
+      const definition = sectionCatalog[item.component];
+      if (!definition || components.has(item.component) || !Array.isArray(item.media) || item.media.length > definition.maxMedia) throw new Error();
+      components.add(item.component);
+      if (item.media.some(media => !definition.accept.includes(media.type))) throw new Error();
+    }
+  } catch { return Response.json({ message: "청첩장 구성이 올바르지 않습니다." }, { status: 400 }); }
+  try {
+    const repository = getInvitationRepository();
+    const existing = await repository.getPublished();
+    const existingUrls = new Set(existing?.sections.flatMap(section => section.media.map(media => media.url)) ?? []);
+    const bundled = /^\/_next\/static\/media\/gallery-0[1-6]\.[a-zA-Z0-9]+\.webp$/;
+    if (sections.some(section => section.media.some(media => !existingUrls.has(media.url) && !bundled.test(media.url)))) {
+      return Response.json({ message: "Drive 미디어의 공개 저장소 연결이 완료되지 않았습니다." }, { status: 503 });
+    }
+    const result = await createPublishInvitation(repository)(sections);
+    return Response.json(result, { headers: { "Cache-Control": "no-store" } });
+  } catch { return Response.json({ message: "청첩장을 적용하지 못했습니다." }, { status: 503 }); }
+}

@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { componentTests } from "@/components/component-tests/registry";
+import { componentTests } from "@/app/components/component-tests/registry";
 
 export default async function ComponentTestPage({
   params,

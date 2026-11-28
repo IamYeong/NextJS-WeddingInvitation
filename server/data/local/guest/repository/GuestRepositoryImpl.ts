@@ -5,18 +5,18 @@ import {
 } from "@/server/domain/guestbook/repository/GuestRepository";
 import { ANIMAL_NICKNAMES } from "@/server/data/local/guest/repository/animalNicknames";
 import {
-  OAuthProvider,
   OAuthRepositoryBase,
-  OAuthUserRepository,
 } from "@/server/data/oauth/shared/OAuthUserRepository";
+import type { OAuthProvider } from "@/server/domain/auth/entity/OAuthIdentity";
+import type { OAuthUserInfoRepository } from "@/server/domain/auth/repository/OAuthUserInfoRepository";
 
 export class GuestRepositoryImpl extends OAuthRepositoryBase implements GuestRepository {
   private readonly guestsById = new Map<string, Guest>();
   private readonly guestIdsByOAuth = new Map<string, string>();
   private readonly nicknameCounts = new Map<string, number>();
-  private readonly oauthRepositories: Partial<Record<OAuthProvider, OAuthUserRepository<unknown>>>;
+  private readonly oauthRepositories: Partial<Record<OAuthProvider, OAuthUserInfoRepository>>;
 
-  constructor(oauthRepositories: OAuthUserRepository<unknown>[]) {
+  constructor(oauthRepositories: OAuthUserInfoRepository[]) {
     super();
     this.oauthRepositories = Object.fromEntries(
       oauthRepositories.map((repository) => [
