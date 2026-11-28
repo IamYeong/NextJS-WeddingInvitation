@@ -1,14 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { createHmac, createHash } from 'node:crypto';
+import { createHmac, createHash, hkdfSync } from 'node:crypto';
 import { readFile, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createServer } from 'node:net';
 import { chromium } from 'playwright';
 
-const testSecret = 'fixture-only-0123456789-abcdefghijklmnopqrstuvwxyz';
+const testClientSecret = 'fixture-only-google-client-secret';
+const testSecret = Buffer.from(hkdfSync('sha256', testClientSecret, 'wedding-invitation', 'admin-session-v1', 32)).toString('hex');
 const testEmail = 'fixture@example.test';
 const assets = {
   'invite-handwriting.webp': '666e2c7fffce936bfc0875f566aa6898e32c28fa3b750852666a6f83ce0e6e58',
@@ -45,7 +46,7 @@ test('Papillon assets, interactions and isolated administrator workflow', { time
   const temp = await mkdtemp(join(tmpdir(), 'wedding-papillon-e2e-'));
   const port = await freePort(); const origin = `http://127.0.0.1:${port}`;
   const server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-H', '127.0.0.1', '-p', String(port)], {
-    env: { ...process.env, INVITATION_STORAGE: 'sqlite', INVITATION_SQLITE_PATH: join(temp, 'invitation.sqlite'), GOOGLE_SHEETS_ID: '', GOOLGE_SERVICE_ACCOUNT_KEY_JSON: '', ADMIN_GOOGLE_EMAIL: testEmail, ADMIN_SESSION_SECRET: testSecret, ADMIN_OAUTH_ORIGIN: origin, GOOGLE_CLIENT_ID: 'fixture', GOOGLE_CLIENT_SECRET: 'fixture' },
+    env: { ...process.env, INVITATION_STORAGE: 'sqlite', INVITATION_SQLITE_PATH: join(temp, 'invitation.sqlite'), GOOGLE_SHEETS_ID: '', GOOLGE_SERVICE_ACCOUNT_KEY_JSON: '', ADMIN_GOOGLE_EMAIL: testEmail, ADMIN_OAUTH_ORIGIN: origin, GOOGLE_CLIENT_ID: 'fixture', GOOGLE_CLIENT_SECRET: testClientSecret },
     stdio: 'ignore',
   });
   let browser;
