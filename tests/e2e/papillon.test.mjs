@@ -58,6 +58,13 @@ test('Papillon assets, interactions and isolated administrator workflow', { time
       const url = new URL(route.request().url());
       return url.origin === origin ? route.continue() : route.abort();
     });
+    await context.route('**/api/family-accounts', route => route.fulfill({ json: { accounts: [{ role: 'groom', name: '테스트', accountNumber: '000-000' }] } }));
+    await context.route('**/api/trpc/**', route => {
+      const names = new URL(route.request().url()).pathname.split('/api/trpc/')[1].split(',');
+      const result = names.map(name => ({ result: { data: name.endsWith('.list') ? { comments: Array.from({ length: 5 }, (_, i) => ({ id: String(i), authorNickname: `테스트 ${i}`, content: `축하합니다 ${i}`, createdAt: '' })) } : { guest: null } } }));
+      return route.fulfill({ json: result });
+    });
+    await context.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: { writeText: async value => { window.__copiedAddress = value; } }, configurable: true }));
     const page = await context.newPage();
     await page.goto(origin, { waitUntil: 'load' });
     await page.waitForTimeout(500);
@@ -85,6 +92,14 @@ test('Papillon assets, interactions and isolated administrator workflow', { time
     assert.equal(await page.locator('dialog[open]').count(), 1);
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('dialog[open]').count(), 0);
+    await page.getByRole('button', { name: '예식장 주소 복사' }).click();
+    assert.equal(await page.evaluate(() => window.__copiedAddress), '서울 송파구 송파대로 155');
+    await page.getByRole('button', { name: '방명록 2페이지' }).click();
+    assert.equal(await page.locator('[class*=Guestbook_card]').count(), 1);
+    await page.getByRole('button', { name: '축하 메시지 남기기' }).click();
+    assert.equal(await page.getByText('메시지를 남기려면 로그인해주세요.').isVisible(), true);
+    await page.getByText('신랑측 계좌번호').click();
+    assert.equal(await page.getByRole('button', { name: '테스트 계좌 복사' }).isVisible(), true);
     const heart = page.getByRole('button', { name: '하트 눌러 축하하기' });
     await heart.click(); await heart.click();
     assert.equal(await heart.innerText(), '2');
