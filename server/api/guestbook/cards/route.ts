@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { guestbookCards } from "@/server/domain/guestbook/entity/guestbookCards";
 import { toCommentResponse } from "@/server/api/comments/dto/commentResponse";
 import { getRepositories } from "@/server/data/repositoryStore";
+import { createGuestbookApi } from "@/server/api/guestbookApi";
 
 export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => null);
@@ -12,13 +13,7 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const { guestRepository, commentRepository } = getRepositories();
-    const author = await guestRepository.login({ provider: "anonymous" });
-    const comment = await commentRepository.save({
-      author,
-      content: card.message,
-      createdAt: new Date(),
-    });
+    const comment = await createGuestbookApi(getRepositories()).savePresetComment(card.message);
 
     return NextResponse.json({ comment: toCommentResponse(comment) });
   } catch {

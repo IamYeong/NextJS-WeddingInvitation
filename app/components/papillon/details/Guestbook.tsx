@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { guestbookClient } from "@/app/components/guestbook/guestbookClient";
 import styles from "./Guestbook.module.css";
 
 type Message = { id: string; authorNickname: string; content: string; createdAt: string };
@@ -20,13 +21,10 @@ export default function Guestbook() {
     async function load() {
       try {
         const [comments, current] = await Promise.all([
-          fetch("/api/comments", { cache: "no-store", signal: controller.signal }),
-          fetch("/api/guest/me", { cache: "no-store", signal: controller.signal }),
+          guestbookClient.list.query(undefined, { signal: controller.signal }),
+          guestbookClient.current.query(undefined, { signal: controller.signal }),
         ]);
-        if (!comments.ok || !current.ok) throw new Error();
-        const list = await comments.json() as { comments: Message[] };
-        const session = await current.json() as { guest: Guest | null };
-        setMessages(list.comments); setGuest(session.guest);
+        setMessages(comments.comments); setGuest(current.guest);
       } catch { if (!controller.signal.aborted) setNotice("방명록을 불러오지 못했어요."); }
     }
     void load();
@@ -37,9 +35,7 @@ export default function Guestbook() {
     if (!guest || !content.trim() || submitting) return;
     setSubmitting(true); setNotice("");
     try {
-      const response = await fetch("/api/comments", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ content }) });
-      if (!response.ok) throw new Error();
-      const result = await response.json() as { comment: Message };
+      const result = await guestbookClient.create.mutate({ content });
       setMessages(current => [result.comment, ...current]); setContent(""); setPage(1); setNotice("축하 메시지를 남겼어요.");
     } catch { setNotice("메시지를 남기지 못했어요. 다시 시도해주세요."); }
     finally { setSubmitting(false); }

@@ -1,6 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { TRPCClientError } from "@trpc/client";
+import { guestbookClient } from "./guestbookClient";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 
@@ -48,9 +50,7 @@ export function useGuestbook() {
   async function loadMessages() {
     setListStatus("loading");
     try {
-      const response = await fetch("/api/comments", { cache: "no-store" });
-      if (!response.ok) throw new Error();
-      const body = await response.json();
+      const body = await guestbookClient.list.query();
       setMessages(body.comments);
       setListStatus("ready");
     } catch {
@@ -74,20 +74,16 @@ export function useGuestbook() {
         window.history.replaceState(null, "", url);
       }
       await Promise.allSettled([
-        fetch("/api/guest/me", { cache: "no-store", signal: controller.signal })
-          .then(async (response) => {
-            if (!response.ok) throw new Error();
-            const body = await response.json();
+        guestbookClient.current.query(undefined, { signal: controller.signal })
+          .then((body) => {
             setGuest(body.guest);
             setGuestStatus("ready");
           })
           .catch(() => {
             if (!controller.signal.aborted) setGuestStatus("error");
           }),
-        fetch("/api/comments", { cache: "no-store", signal: controller.signal })
-          .then(async (response) => {
-            if (!response.ok) throw new Error();
-            const body = await response.json();
+        guestbookClient.list.query(undefined, { signal: controller.signal })
+          .then((body) => {
             setMessages(body.comments);
             setListStatus("ready");
           })
@@ -122,24 +118,19 @@ export function useGuestbook() {
     setSubmitting(true);
     setNotice("");
     try {
-      const response = await fetch(cardId ? "/api/guestbook/cards" : "/api/comments", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(cardId ? { cardId } : { content: draft.trim() }),
-      });
-      if (!response.ok) {
-        if (response.status === 401) {
-          setGuest(null);
-          setGuestStatus("ready");
-          throw new Error("로그인이 만료되었어요. 다시 로그인해주세요.");
-        }
-        throw new Error("카드를 보내지 못했어요. 잠시 후 다시 시도해주세요.");
-      }
-      const body = await response.json();
+      const body = cardId
+        ? await guestbookClient.card.mutate({ cardId })
+        : await guestbookClient.create.mutate({ content: draft.trim() });
       pendingMessage.current = body.comment;
       setFlyingCard(cardId ?? "write");
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : "카드를 보내지 못했어요.");
+      if (error instanceof TRPCClientError && error.data?.code === "UNAUTHORIZED") {
+        setGuest(null);
+        setGuestStatus("ready");
+        setNotice("로그인이 만료되었어요. 다시 로그인해주세요.");
+      } else {
+        setNotice("카드를 보내지 못했어요. 잠시 후 다시 시도해주세요.");
+      }
       busy.current = false;
       setSubmitting(false);
     }

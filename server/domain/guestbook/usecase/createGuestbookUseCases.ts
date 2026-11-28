@@ -52,6 +52,12 @@ export function createGuestbookUseCases({
       });
     },
 
+    async savePresetComment(content: string) {
+      if (!content.trim()) throw new Error("카드 내용이 필요합니다.");
+      const author = await guestRepository.login({ provider: "anonymous" });
+      return commentRepository.save({ author, content, createdAt: new Date() });
+    },
+
     async listComments(request: PaginationRequest) {
       return commentRepository.list(request);
     },
