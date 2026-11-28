@@ -1,0 +1,23 @@
+import type { Invitation, InvitationSection } from "../entity/Invitation";
+import type { InvitationRepository } from "../repository/InvitationRepository";
+
+export function createPublishInvitation(repository: InvitationRepository) {
+  return async (sections: InvitationSection[]): Promise<Invitation> => {
+    if (!Array.isArray(sections) || sections.length === 0) throw new Error("섹션이 필요합니다.");
+    const ids = new Set<string>();
+    for (const section of sections) {
+      if (!section.id || !section.component || ids.has(section.id) || !Array.isArray(section.media)) {
+        throw new Error("섹션 구성이 올바르지 않습니다.");
+      }
+      ids.add(section.id);
+      for (const media of section.media) {
+        if (!media.id || !media.url || !["image", "video"].includes(media.type) || typeof media.alt !== "string") {
+          throw new Error("미디어 정보가 올바르지 않습니다.");
+        }
+      }
+    }
+    const invitation = { sections, updatedAt: new Date().toISOString() };
+    await repository.publish(invitation);
+    return invitation;
+  };
+}
