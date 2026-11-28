@@ -4,7 +4,7 @@ type SectionDefinition = { title: string; maxMedia: number; accept: MediaType[] 
 
 export const sectionCatalog: Record<string, SectionDefinition> = {
   cover: { title: "표지", maxMedia: 1, accept: ["image"] },
-  invitation: { title: "초대의 글과 프로필", maxMedia: 2, accept: ["image"] },
+  invitation: { title: "초대의 글과 프로필", maxMedia: 3, accept: ["image"] },
   letters: { title: "가족의 편지", maxMedia: 2, accept: ["image"] },
   calendar: { title: "예식 달력", maxMedia: 0, accept: [] },
   media: { title: "웨딩 미디어", maxMedia: 1, accept: ["image", "video"] },
