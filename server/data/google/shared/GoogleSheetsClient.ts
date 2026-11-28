@@ -41,9 +41,9 @@ export class GoogleSheetsClient {
     return response.values ?? [];
   }
 
-  async updateValues(range: string, values: string[][]) {
+  async updateValues(range: string, values: string[][], inputOption: "USER_ENTERED" | "RAW" = "USER_ENTERED") {
     await this.request(
-      `/${this.config.spreadsheetId}/values/${this.getRange(range)}?valueInputOption=USER_ENTERED`,
+      `/${this.config.spreadsheetId}/values/${this.getRange(range)}?valueInputOption=${inputOption}`,
       {
         method: "PUT",
         body: JSON.stringify({
