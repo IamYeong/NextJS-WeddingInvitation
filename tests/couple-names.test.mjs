@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import ts from "typescript";
 
-const compiled = ts.transpileModule(readFileSync("content/couple.ts", "utf8"), {
+const compiled = ts.transpileModule(readFileSync("app/content/couple.ts", "utf8"), {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
 }).outputText;
 const exports = {};

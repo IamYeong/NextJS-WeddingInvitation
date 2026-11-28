@@ -1,0 +1,6 @@
+.cover { padding: 14% 0 40px; text-align: center; }
+.names { display: grid; justify-items: center; width: 88%; margin: auto; font: 400 clamp(28px, 10vw, 43px)/1.15 var(--papillon-display-font, Georgia, serif); text-transform: uppercase; overflow-wrap: anywhere; }
+.and { margin: 2.5% auto 1.8%; font-style: italic; font-size: .65em; }
+.photo { display: block; width: 100%; aspect-ratio: 1; margin-top: 10%; object-fit: cover; }
+.details { padding-top: 9%; font: 400 14px/1.8 var(--papillon-display-font, Georgia, serif); letter-spacing: .06em; }
+.details p { margin: 0 0 4px; }
