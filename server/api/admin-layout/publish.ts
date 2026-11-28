@@ -26,7 +26,7 @@ export async function publishLayout(request: Request) {
     const repository = getInvitationRepository();
     const existing = await repository.getPublished();
     const existingUrls = new Set(existing?.sections.flatMap(section => section.media.map(media => media.url)) ?? []);
-    const bundled = /^\/_next\/static\/media\/(?:gallery-0[1-6]|invite-handwriting|groom-portrait|bride-portrait|groom-letter|bride-letter)\.[a-zA-Z0-9]+\.webp$/;
+    const bundled = /^\/_next\/static\/media\/(?:gallery-0[1-6]|cover-reference|closing-reference|invite-handwriting|groom-portrait|bride-portrait|groom-letter|bride-letter)\.[a-zA-Z0-9]+\.webp$/;
     if (sections.some(section => section.media.some(media => !existingUrls.has(media.url) && !bundled.test(media.url) && !(media.id.startsWith("public-url:") && isPublicMediaUrl(media.url))))) {
       return Response.json({ message: "Drive 미디어의 공개 저장소 연결이 완료되지 않았습니다." }, { status: 503 });
     }

@@ -4,6 +4,8 @@ import photo3 from "@/app/assets/papillon/gallery-03.webp";
 import photo4 from "@/app/assets/papillon/gallery-04.webp";
 import photo5 from "@/app/assets/papillon/gallery-05.webp";
 import photo6 from "@/app/assets/papillon/gallery-06.webp";
+import coverReference from "@/app/assets/papillon/cover-reference.webp";
+import closingReference from "@/app/assets/papillon/closing-reference.webp";
 import inviteHandwriting from "@/app/assets/papillon/invite-handwriting.webp";
 import groomPortrait from "@/app/assets/papillon/groom-portrait.webp";
 import bridePortrait from "@/app/assets/papillon/bride-portrait.webp";
@@ -15,6 +17,8 @@ const photos = [photo1, photo2, photo3, photo4, photo5, photo6].map((photo, inde
 const image = (id: string, source: { src: string }, alt: string) => ({ id, url: source.src, alt, type: "image" as const });
 const invitationMedia = [image("groom-portrait", groomPortrait, "신랑 사진"), image("bride-portrait", bridePortrait, "신부 사진"), image("invite-handwriting", inviteHandwriting, "손글씨 초대글")];
 const letterMedia = [image("groom-letter", groomLetter, "신랑 가족 손글씨 편지"), image("bride-letter", brideLetter, "신부 가족 손글씨 편지")];
+const cover = image("cover-reference", coverReference, "두 사람의 웨딩 사진");
+const closing = image("closing-reference", closingReference, "두 사람의 마지막 웨딩 사진");
 const sampleVideo = { id: "public-url:sample-wedding-video", url: "https://mcard.roarc.kr/videos/samples/wedding-day-bw-1080p.mp4", alt: "웨딩 영상", type: "video" as const };
 const types = ["cover", "invitation", "media", "letters", "calendar", "photo-book", "location", "guestbook", "information", "accounts", "celebration"];
-export const defaultSections: InvitationSection[] = types.map(component => ({ id: component, component, media: component === "cover" ? [photos[0]] : component === "photo-book" ? photos : component === "invitation" ? invitationMedia : component === "letters" ? letterMedia : component === "media" ? [sampleVideo] : component === "celebration" ? [photos[5]] : [] }));
+export const defaultSections: InvitationSection[] = types.map(component => ({ id: component, component, media: component === "cover" ? [cover] : component === "photo-book" ? photos : component === "invitation" ? invitationMedia : component === "letters" ? letterMedia : component === "media" ? [sampleVideo] : component === "celebration" ? [closing] : [] }));
