@@ -39,7 +39,7 @@
 .secondary { background: white; color: #333; }
 .primary:disabled { opacity: .5; }
 .singlePreview, .fullPreview { margin-top: 24px; }
-.previewFrame { max-width: 430px; margin: 20px auto 0; background: white; overflow: hidden; }
+.previewFrame { position: relative; transform: translateZ(0); max-width: 430px; margin: 20px auto 0; background: white; overflow: hidden; }
 .error { color: #a12f2f; }
 .notice { color: #3b6542; }
 @media (max-width: 680px) { .shell { padding: 28px 16px 80px; } .editor { grid-template-columns: 1fr; } .listPanel, .detail, .singlePreview, .fullPreview { padding: 18px; } }
