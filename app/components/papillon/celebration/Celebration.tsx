@@ -3,26 +3,21 @@
 import { useEffect, useRef, useState } from "react";
 import type { InvitationMedia } from "../media/types";
 import { burst } from "./confetti";
+import { useCelebrationCount } from "./useCelebrationCount";
 import KakaoShare from "./KakaoShare";
 import styles from "./Celebration.module.css";
 
-const STORAGE_KEY = "wedding-celebration-count";
 export default function Celebration({ photo }: { photo?: InvitationMedia | null }) {
-  const [hearts, setHearts] = useState(0);
+  const { count: hearts, increment, offline } = useCelebrationCount();
   const [phase, setPhase] = useState<"idle" | "pressed" | "released">("idle");
   const [notice, setNotice] = useState("");
   const canvas = useRef<HTMLCanvasElement>(null);
   const cancel = useRef<() => void>(() => {});
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      try { setHearts(Math.min(9999, Math.max(0, Number(localStorage.getItem(STORAGE_KEY)) || 0))); } catch { /* Storage can be disabled. */ }
-    }, 0);
-    return () => { window.clearTimeout(timer); cancel.current(); };
+    return () => { cancel.current(); };
   }, []);
   function celebrate(event: React.MouseEvent<HTMLButtonElement>) {
-    const count = Math.min(hearts + 1, 9999);
-    setHearts(count);
-    try { localStorage.setItem(STORAGE_KEY, String(count)); } catch { /* Keep the visible count for this visit. */ }
+    increment();
     if (canvas.current) { const rect = event.currentTarget.getBoundingClientRect(); cancel.current(); cancel.current = burst(canvas.current, rect.left + rect.width / 2, rect.top + rect.height / 2); }
   }
   async function copy() {
@@ -37,6 +32,7 @@ export default function Celebration({ photo }: { photo?: InvitationMedia | null 
       <span aria-live="polite" aria-atomic="true">{hearts}</span>
     </button>
     <p className={styles.help}>하트를 눌러 축하해 주세요</p>
+    {offline && <p role="status">축하 횟수를 저장하지 못해 다시 연결되면 전송해요.</p>}
     <canvas ref={canvas} className={styles.confetti} aria-hidden="true" />
   </section>
   <div className={styles.actions}><button type="button" onClick={copy}>링크 복사</button><KakaoShare onError={setNotice} /></div>
