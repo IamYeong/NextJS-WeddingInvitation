@@ -152,6 +152,7 @@ function dragModel() {
   const Notebook = compile('ScrollNotebook.tsx', {
     react: hooks, 'react/jsx-runtime': { jsx, jsxs: jsx },
     './FoldingNotebookSheet': { default() {} },
+    './PageContent': { default() {} },
     './NotebookBinding': { ...geometry, default() {} },
     './ScrollNotebook.module.css': { default: {} },
   }).default;
