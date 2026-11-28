@@ -35,12 +35,12 @@ export default function Calendar({ year, month, day, groomName, brideName }: Pro
       <thead><tr>{weekdays.map((label, index) => <th key={index} scope="col">{label}</th>)}</tr></thead>
       <tbody>{Array.from({ length: cells.length / 7 }, (_, week) => <tr key={week}>
         {cells.slice(week * 7, week * 7 + 7).map((date, index) => <td key={index}>
-          {date && <span className={date === day ? styles.selected : undefined} aria-label={date === day ? `${date}일, 결혼식` : undefined}>{date}</span>}
+          {date && <span className={date === day ? styles.selected : undefined} aria-current={date === day ? "date" : undefined} aria-label={date === day ? `${date}일, 결혼식` : undefined}>{date}</span>}
         </td>)}
       </tr>)}</tbody>
     </table>
     <p className={styles.countdown}>{groomName} ♥ {brideName} 결혼식<br />
-      {remaining === null ? "" : remaining > 0 ? `D-${remaining}` : remaining === 0 ? "D-DAY" : `D+${-remaining}`}
+      <strong>{remaining === null ? "" : remaining > 0 ? `D-${remaining}` : remaining === 0 ? "D-DAY" : `D+${-remaining}`}</strong>
     </p>
   </section>;
 }
