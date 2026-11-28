@@ -65,6 +65,13 @@ test('Papillon assets, interactions and isolated administrator workflow', { time
       return route.fulfill({ json: result });
     });
     await context.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: { writeText: async value => { window.__copiedAddress = value; } }, configurable: true }));
+    await context.addInitScript(() => {
+      // Count actual painted particles in the main thread in order to verify overlap.
+      window.Worker = undefined;
+      window.__confettiPaints = 0;
+      const fill = CanvasRenderingContext2D.prototype.fill;
+      CanvasRenderingContext2D.prototype.fill = function (...args) { window.__confettiPaints++; return fill.apply(this, args); };
+    });
     const page = await context.newPage();
     await page.goto(origin, { waitUntil: 'load' });
     await page.waitForTimeout(500);
@@ -104,7 +111,18 @@ test('Papillon assets, interactions and isolated administrator workflow', { time
     await page.getByText('신랑측 계좌번호').click();
     assert.equal(await page.getByRole('button', { name: '테스트 계좌 복사' }).isVisible(), true);
     const heart = page.getByRole('button', { name: '하트 눌러 축하하기' });
-    await heart.click(); await heart.click();
+    await heart.click();
+    await page.waitForFunction(() => document.querySelector('body > canvas'));
+    await page.evaluate(() => { window.__firstConfettiCanvas = document.querySelector('body > canvas'); });
+    await heart.click();
+    assert.equal(await page.evaluate(() => document.querySelector('body > canvas') === window.__firstConfettiCanvas), true);
+    const paintCount = await page.evaluate(async () => {
+      await new Promise(resolve => requestAnimationFrame(resolve));
+      window.__confettiPaints = 0;
+      await new Promise(resolve => requestAnimationFrame(resolve));
+      return window.__confettiPaints;
+    });
+    assert.ok(paintCount >= 150, `both 80-particle bursts should coexist, painted ${paintCount}`);
     assert.equal(await heart.innerText(), '2');
     await page.reload({ waitUntil: 'load' });
     await page.waitForFunction(() => document.querySelector('[aria-label="하트 눌러 축하하기"]')?.textContent.trim() === '2');

@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import type { InvitationMedia } from "../media/types";
-import { burst } from "./confetti";
+import { burst, resetConfetti } from "./confetti";
 import KakaoShare from "./KakaoShare";
 import styles from "./Celebration.module.css";
 
@@ -11,19 +11,18 @@ export default function Celebration({ photo }: { photo?: InvitationMedia | null 
   const [hearts, setHearts] = useState(0);
   const [phase, setPhase] = useState<"idle" | "pressed" | "released">("idle");
   const [notice, setNotice] = useState("");
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const cancel = useRef<() => void>(() => {});
   useEffect(() => {
     const timer = window.setTimeout(() => {
       try { setHearts(Math.min(9999, Math.max(0, Number(localStorage.getItem(STORAGE_KEY)) || 0))); } catch { /* Storage can be disabled. */ }
     }, 0);
-    return () => { window.clearTimeout(timer); cancel.current(); };
+    return () => { window.clearTimeout(timer); resetConfetti(); };
   }, []);
   function celebrate(event: React.MouseEvent<HTMLButtonElement>) {
     const count = Math.min(hearts + 1, 9999);
     setHearts(count);
     try { localStorage.setItem(STORAGE_KEY, String(count)); } catch { /* Keep the visible count for this visit. */ }
-    if (canvas.current) { const rect = event.currentTarget.getBoundingClientRect(); cancel.current(); cancel.current = burst(canvas.current, rect.left + rect.width / 2, rect.top + rect.height / 2); }
+    const rect = event.currentTarget.getBoundingClientRect();
+    burst(rect.left + rect.width / 2, rect.top + rect.height / 2);
   }
   async function copy() {
     try { await navigator.clipboard.writeText(window.location.href); setNotice("청첩장 링크를 복사했어요."); }
@@ -37,7 +36,6 @@ export default function Celebration({ photo }: { photo?: InvitationMedia | null 
       <span aria-live="polite" aria-atomic="true">{hearts}</span>
     </button>
     <p className={styles.help}>하트를 눌러 축하해 주세요</p>
-    <canvas ref={canvas} className={styles.confetti} aria-hidden="true" />
   </section>
   <div className={styles.actions}><button type="button" onClick={copy}>링크 복사</button><KakaoShare onError={setNotice} /></div>
   <p className={styles.notice} role="status">{notice}</p></>;
