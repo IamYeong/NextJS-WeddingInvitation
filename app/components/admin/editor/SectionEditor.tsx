@@ -4,6 +4,7 @@ import { useState } from "react";
 import { sectionCatalog } from "../../invitation/catalog";
 import type { EditorMedia, EditorSection } from "./types";
 import MediaPicker from "./MediaPicker";
+import MediaUrlInput from "./MediaUrlInput";
 import styles from "./admin.module.css";
 
 export default function SectionEditor({ section, onChange, onRemove }: {
@@ -23,6 +24,7 @@ export default function SectionEditor({ section, onChange, onRemove }: {
         {item.type === "video" ? <span>영상</span> : <img src={item.url} alt={item.alt} loading="lazy" />}
         <button type="button" onClick={() => update(section.media.filter((_, i) => i !== index))} aria-label={`${item.alt || `미디어 ${index + 1}`} 제거`}>×</button>
       </div>)}</div>
+      <MediaUrlInput key={`url-${section.id}`} accepts={definition.accept} selected={section.media} max={definition.maxMedia} onChange={update} />
       <button className={styles.secondary} type="button" onClick={() => setPicking(!picking)}>사진 찾기</button>
       {picking && <MediaPicker key={section.id} accepts={definition.accept} selected={section.media} max={definition.maxMedia} onChange={update} onClose={() => setPicking(false)} />}
     </> : <p className={styles.hint}>이 섹션은 별도 사진 선택이 필요하지 않습니다.</p>}
