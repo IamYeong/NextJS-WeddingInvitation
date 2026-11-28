@@ -1,0 +1,7 @@
+.section { padding: 20% 0; color: #111; text-align: center; }
+.section h2 { margin: 0 0 9%; font: 400 28px/1.2 var(--papillon-display-font, Georgia, serif); }
+.venue { margin: 0 0 8px; font-size: 15px; font-weight: 600; }
+.address { margin: 0 0 28px; font-size: 13px; color: #666; }
+.directions { margin: 32px 8% 0; text-align: left; font-size: 13px; line-height: 1.8; }
+.directions h3 { font-size: 14px; }
+.directions p { margin: 4px 0; }

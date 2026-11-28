@@ -1,0 +1,11 @@
+.section { padding: 90px 0; text-align: center; }
+.section h2 { margin: 0 0 9%; font: 400 28px/1.2 var(--papillon-display-font, Georgia, serif); }
+.intro { margin: 0 8% 30px; font-size: 14px; line-height: 1.8; }
+.groups { width: 84%; margin: auto; font-size: 14px; }
+.groups details + details { margin-top: 9px; }
+.groups summary { display: grid; min-height: 58px; place-items: center; cursor: pointer; background: #ebebea; font-weight: 600; list-style: none; }
+.groups summary::-webkit-details-marker { display: none; }
+.member { display: flex; align-items: center; gap: 8px; padding: 14px; background: #f7f7f7; text-align: left; }
+.member span { flex: 1; overflow-wrap: anywhere; }
+.member button { border: 1px solid #aaa; background: white; padding: 6px 10px; cursor: pointer; }
+.notice { min-height: 1.5em; font-size: 12px; color: #666; }
