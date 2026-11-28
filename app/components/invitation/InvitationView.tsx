@@ -37,7 +37,7 @@ export default function InvitationView({ sections, couple, family, preview = fal
       "photo-book": <PhotoBook media={media} />,
       location: <Location />,
       guestbook: preview ? <section><h2>Guest Book</h2><p>방명록 미리보기</p></section> : <Guestbook />,
-      information: <Information items={[{ title: "예식 안내", description: "주차와 식사에 관한 자세한 안내는 추후 전해드리겠습니다." }]} />,
+      information: <Information items={[{ title: "교통 안내", description: "교통과 주차에 관한 자세한 안내는 추후 전해드리겠습니다." }, { title: "대절버스 안내", description: "대절버스 이용 안내는 추후 전해드리겠습니다." }]} />,
       accounts: <WeddingGift />,
       celebration: <Celebration photo={media[0]} />,
       legacy: preview ? <section>기존 청첩장</section> : <WeddingHome couple={couple} />,
