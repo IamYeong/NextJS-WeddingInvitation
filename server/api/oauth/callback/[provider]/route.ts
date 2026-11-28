@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getRepositories } from "@/server/data/repositoryStore";
-import { OAuthProvider } from "@/server/data/oauth/shared/OAuthUserRepository";
+import type { OAuthProvider } from "@/server/domain/auth/entity/OAuthIdentity";
 
 const OAUTH_PROVIDERS = ["kakao", "naver", "google"] as const;
 
