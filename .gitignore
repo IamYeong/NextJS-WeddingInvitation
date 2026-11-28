@@ -42,3 +42,5 @@ next-env.d.ts
 
 # Jetbrains
 .idea/
+# Local invitation database
+.data/
