@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { InvitationMedia } from "../media/types";
 import { burst } from "./confetti";
+import KakaoShare from "./KakaoShare";
 import styles from "./Celebration.module.css";
 
 const STORAGE_KEY = "wedding-celebration-count";
@@ -24,12 +25,6 @@ export default function Celebration({ photo }: { photo?: InvitationMedia | null 
     try { localStorage.setItem(STORAGE_KEY, String(count)); } catch { /* Keep the visible count for this visit. */ }
     if (canvas.current) { const rect = event.currentTarget.getBoundingClientRect(); cancel.current(); cancel.current = burst(canvas.current, rect.left + rect.width / 2, rect.top + rect.height / 2); }
   }
-  async function share() {
-    try {
-      if (navigator.share) await navigator.share({ title: document.title, url: window.location.href });
-      else { await navigator.clipboard.writeText(window.location.href); setNotice("청첩장 링크를 복사했어요."); }
-    } catch (error) { if (!(error instanceof DOMException && error.name === "AbortError")) setNotice("공유하지 못했어요. 다시 시도해 주세요."); }
-  }
   async function copy() {
     try { await navigator.clipboard.writeText(window.location.href); setNotice("청첩장 링크를 복사했어요."); }
     catch { setNotice("링크를 복사하지 못했어요."); }
@@ -44,6 +39,6 @@ export default function Celebration({ photo }: { photo?: InvitationMedia | null 
     <p className={styles.help}>하트를 눌러 축하해 주세요</p>
     <canvas ref={canvas} className={styles.confetti} aria-hidden="true" />
   </section>
-  <div className={styles.actions}><button type="button" onClick={copy}>링크 복사</button><button type="button" onClick={share}>공유하기</button></div>
+  <div className={styles.actions}><button type="button" onClick={copy}>링크 복사</button><KakaoShare onError={setNotice} /></div>
   <p className={styles.notice} role="status">{notice}</p></>;
 }
