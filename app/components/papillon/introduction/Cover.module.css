@@ -1,6 +1,13 @@
-.cover { padding: 14% 0 40px; text-align: center; }
-.names { display: grid; justify-items: center; width: 88%; margin: auto; font: 400 clamp(28px, 10vw, 43px)/1.15 var(--papillon-display-font, Georgia, serif); text-transform: uppercase; overflow-wrap: anywhere; }
-.and { margin: 2.5% auto 1.8%; font-style: italic; font-size: .65em; }
-.photo { display: block; width: 100%; aspect-ratio: 1; margin-top: 10%; object-fit: cover; }
-.details { padding-top: 9%; font: 400 14px/1.8 var(--papillon-display-font, Georgia, serif); letter-spacing: .06em; }
-.details p { margin: 0 0 4px; }
+.cover { container-type: inline-size; padding: calc(14% - 8px) 0 40px; text-align: center; }
+.names { display: grid; justify-items: center; width: 88%; margin: auto; padding-bottom: 8px; font: 400 clamp(28px, 10vw, 43px)/1.15 var(--papillon-display-font, Georgia, serif); text-transform: uppercase; overflow-wrap: anywhere; }
+.names > span:not(.and) { scale: .9 1; animation: appear .6s ease-out both; }
+.names > span:last-child { animation-delay: 1.2s; }
+.and { display: block; width: 14.6%; aspect-ratio: 261 / 150; margin: 2.5% auto 1.8%; background: center / contain no-repeat url('../../../assets/papillon/and.svg'); animation: appear .6s .6s ease-out both; }
+.photoFrame { box-sizing: border-box; width: 57.2%; aspect-ratio: 1; margin: calc(14% + 12px) auto calc(10% - 12px); padding: 3.96%; background: #fafafa; box-shadow: inset 0 0 3px #d7d7d7; }
+.photo { display: block; width: 100%; height: 100%; object-fit: cover; }
+.details { width: 88%; margin: auto; font: 400 14px/1.65 var(--papillon-display-font, Georgia, serif); letter-spacing: .03em; text-transform: uppercase; }
+.details p { margin: 0; }
+.envelopeViewport { container-type: inline-size; position: fixed; inset: 0 0 auto; z-index: 30; width: min(100%, 430px); height: 100lvh; margin: auto; overflow: hidden; pointer-events: none; }
+.envelope { position: absolute; top: 53.2cqw; left: 0; width: 100%; aspect-ratio: 418 / 1600; background: top center / 100% auto no-repeat url('../../../assets/papillon/envelope.svg'); transform: translateY(var(--envelope-scroll, 0px)); will-change: transform; }
+@keyframes appear { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .names > span { animation: none !important; } }

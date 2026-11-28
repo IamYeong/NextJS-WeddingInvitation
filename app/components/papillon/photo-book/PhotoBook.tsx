@@ -14,6 +14,10 @@ export default function PhotoBook({ media = [] }: { media?: InvitationMedia[] })
   const currentPage = Math.min(page, Math.max(0, pages - 1));
   const [selected, setSelected] = useState<number | null>(null);
   const [thumbnails, setThumbnails] = useState(false);
+  const [mainIndex, setMainIndex] = useState(0);
+  const pointerStart = useRef<number | null>(null);
+  const suppressClick = useRef(false);
+  const currentPhoto = Math.min(mainIndex, Math.max(0, photos.length - 1));
   const dialog = useRef<HTMLDialogElement>(null);
   const selectedPhoto = selected === null ? null : photos[selected];
 
@@ -30,15 +34,27 @@ export default function PhotoBook({ media = [] }: { media?: InvitationMedia[] })
     <section className={styles.book} aria-labelledby="photo-book-title">
       <h2 id="photo-book-title">PHOTO BOOK</h2>
       {photos.length > 0 ? <>
-        <nav className={styles.navigation} aria-label="사진 페이지">
-          <button type="button" onClick={() => setPage(currentPage - 1)} disabled={currentPage === 0} aria-label="이전 페이지">〈</button>
-          {Array.from({ length: pages }, (_, index) => (
-            <button type="button" key={index} onClick={() => setPage(index)} aria-current={currentPage === index ? "page" : undefined} aria-label={`사진 ${index + 1}페이지`}>{index + 1}</button>
-          ))}
-          <button type="button" onClick={() => setPage(currentPage + 1)} disabled={currentPage >= pages - 1} aria-label="다음 페이지">〉</button>
-        </nav>
-        <button className={styles.toggle} type="button" onClick={() => setThumbnails(!thumbnails)}>{thumbnails ? "포토북 보기" : "전체 사진 보기"}</button>
-        <PhotoBookPage photos={thumbnails ? photos : photos.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE)} thumbnail={thumbnails} onSelect={(index) => setSelected(thumbnails ? index : currentPage * PAGE_SIZE + index)} />
+        <div className={styles.modes} role="group" aria-label="포토북 형식">
+          <button type="button" aria-pressed={thumbnails} onClick={() => setThumbnails(true)}>썸네일</button>
+          <button type="button" aria-pressed={!thumbnails} onClick={() => setThumbnails(false)}>갤러리</button>
+        </div>
+        {thumbnails ? <>
+          <div className={styles.mainPhoto} onPointerDown={event => { pointerStart.current = event.clientX; suppressClick.current = false; }} onPointerUp={event => {
+            if (pointerStart.current === null) return;
+            const distance = event.clientX - pointerStart.current; pointerStart.current = null;
+            if (Math.abs(distance) > 40) { suppressClick.current = true; setMainIndex(index => Math.max(0, Math.min(photos.length - 1, index + (distance < 0 ? 1 : -1)))); }
+          }} onPointerCancel={() => { pointerStart.current = null; }}>
+            <button type="button" aria-label="사진 크게 보기" onClick={() => { if (!suppressClick.current) setSelected(currentPhoto); }}><img src={photos[currentPhoto]?.src} alt={photos[currentPhoto]?.alt} /></button>
+          </div>
+          <div className={styles.strip} aria-label="사진 선택">{photos.map((photo, index) => <button type="button" key={photo.id} aria-label={`사진 ${index + 1} 선택`} aria-pressed={index === currentPhoto} onClick={() => setMainIndex(index)}><img src={photo.src} alt="" loading="lazy" /></button>)}</div>
+        </> : <>
+          <nav className={styles.navigation} aria-label="사진 페이지">
+            <button type="button" onClick={() => setPage(currentPage - 1)} disabled={currentPage === 0} aria-label="이전 페이지">〈</button>
+            {Array.from({ length: pages }, (_, index) => <button type="button" key={index} onClick={() => setPage(index)} aria-current={currentPage === index ? "page" : undefined} aria-label={`사진 ${index + 1}페이지`}>{index + 1}</button>)}
+            <button type="button" onClick={() => setPage(currentPage + 1)} disabled={currentPage >= pages - 1} aria-label="다음 페이지">〉</button>
+          </nav>
+          <PhotoBookPage photos={photos.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE)} thumbnail={false} onSelect={(index) => setSelected(currentPage * PAGE_SIZE + index)} />
+        </>}
       </> : <p className={styles.empty}>사진을 준비하고 있습니다.</p>}
       <dialog ref={dialog} className={styles.dialog} onClose={() => setSelected(null)} onClick={(event) => { if (event.target === event.currentTarget) dialog.current?.close(); }} onKeyDown={(event) => { if (event.key === "ArrowLeft") changePhoto(-1); if (event.key === "ArrowRight") changePhoto(1); }} aria-label="사진 크게 보기">
         {selectedPhoto && <div className={styles.viewer}>

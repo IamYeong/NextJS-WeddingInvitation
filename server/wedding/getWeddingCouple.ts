@@ -2,16 +2,18 @@ import "server-only";
 import { cache } from "react";
 import { connection } from "next/server";
 import { getRepositories } from "@/server/data/repositoryStore";
-import { getCoupleNames } from "@/app/content/couple";
+import { getCoupleNames, getFamilyNames } from "@/app/content/couple";
 
 // One read per request for both metadata and page; never send bank details
 // from this server-only read to the home page client component.
-export const getWeddingCouple = cache(async () => {
+const getWeddingNames = cache(async () => {
   await connection();
   try {
-    return getCoupleNames(await getRepositories().familyAccountRepository.list());
+    const rows = await getRepositories().familyAccountRepository.list();
+    return { couple: getCoupleNames(rows), family: getFamilyNames(rows) };
   } catch {
-    // Keep the invitation usable during a Sheets outage without invented names.
-    return getCoupleNames([]);
+    return { couple: getCoupleNames([]), family: getFamilyNames([]) };
   }
 });
+export const getWeddingCouple = cache(async () => (await getWeddingNames()).couple);
+export const getWeddingFamily = cache(async () => (await getWeddingNames()).family);

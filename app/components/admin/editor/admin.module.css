@@ -21,9 +21,11 @@
 .add select { padding: 12px; border: 1px solid #ccc; background: #fff; }
 .textButton { border: 0; background: transparent; text-decoration: underline; color: #666; cursor: pointer; }
 .chosen { display: grid; grid-template-columns: repeat(auto-fill, minmax(75px, 1fr)); gap: 8px; margin: 20px 0; }
-.chosen div { position: relative; aspect-ratio: 1; background: #ddd; display: grid; place-items: center; }
+.chosen > div { position: relative; aspect-ratio: 1; background: #ddd; display: grid; place-items: center; }
 .chosen img { width: 100%; height: 100%; object-fit: cover; }
-.chosen button { position: absolute; top: 0; right: 0; border: 0; background: #222; color: white; width: 28px; height: 28px; cursor: pointer; }
+.mediaControls { position: absolute; top: 0; right: 0; display: flex; }
+.mediaControls button { border: 0; background: #222; color: white; width: 28px; height: 28px; cursor: pointer; }
+.mediaControls button:disabled { color: #777; cursor: default; }
 .picker { margin-top: 24px; border-top: 1px solid #ccc; padding-top: 20px; }
 .picker h3 { font-size: 15px; }
 .picker p { font-size: 13px; color: #666; }
@@ -39,7 +41,11 @@
 .secondary { background: white; color: #333; }
 .primary:disabled { opacity: .5; }
 .singlePreview, .fullPreview { margin-top: 24px; }
-.previewFrame { max-width: 430px; margin: 20px auto 0; background: white; overflow: hidden; }
+.previewFrame { position: relative; transform: translateZ(0); max-width: 430px; margin: 20px auto 0; background: white; overflow: hidden; }
 .error { color: #a12f2f; }
 .notice { color: #3b6542; }
 @media (max-width: 680px) { .shell { padding: 28px 16px 80px; } .editor { grid-template-columns: 1fr; } .listPanel, .detail, .singlePreview, .fullPreview { padding: 18px; } }
+
+.urlForm { display: grid; gap: 8px; margin: 16px 0; }
+.urlForm label { display: grid; gap: 4px; }
+.urlForm input, .urlForm select { width: 100%; min-height: 44px; padding: 8px; }

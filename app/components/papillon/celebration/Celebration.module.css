@@ -1,11 +1,16 @@
-.closing { container-type: inline-size; background: #353535; color: #fff; text-align: center; padding: 16cqw 0 17cqw; }
-.closing h2 { margin: 0; font: 400 21px/1.4 Georgia, serif; }
-.photo { width: 60cqw; aspect-ratio: 3/2; margin: 9cqw auto 0; }
+.closing { background: #353535; color: #fff; text-align: center; padding: 90px 0; }
+.closing h2 { margin: 0; font: 700 15px/1.2 var(--papillon-display-font, Georgia, serif); letter-spacing: .1em; }
+.photo { width: 60cqw; aspect-ratio: 3/2; margin: 9cqw auto 0; transform: translateY(60px); }
 .photo img { width: 100%; height: 100%; display: block; object-fit: cover; }
-.heart { margin-top: 14cqw; min-width: 82px; min-height: 74px; border: 0; padding: 0; background: transparent; color: #fff; font-size: 55px; cursor: pointer; animation: pop .46s ease both; }
-.help { margin: 12px 0 0; color: #ccc; font-size: 12px; }
-.actions { display: flex; justify-content: center; gap: 24px; margin-top: 36px; }
-.actions button { min-height: 44px; border: 0; background: transparent; color: #fff; cursor: pointer; font-size: 12px; }
-.notice { min-height: 1.5em; color: #ddd; font-size: 12px; }
-@keyframes pop { 0%, 100% { transform: scale(1); } 35% { transform: scale(1.25); } 70% { transform: scale(.94); } }
-@media (prefers-reduced-motion: reduce) { .heart { animation: none; } }
+.heart { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 82.68px; height: 74.2px; margin-top: 14cqw; padding: 0; border: 0; background: transparent; cursor: pointer; touch-action: manipulation; transition: transform 260ms cubic-bezier(.34,1.56,.64,1); }
+.heart[data-phase='pressed'] { transform: scale(.92); transition: transform 90ms ease-out; }
+.heart[data-phase="released"] { animation: release 520ms cubic-bezier(.34,1.56,.64,1) both; }
+@keyframes release { 0% { transform: scale(.92); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+.heart svg { width: 74.2px; height: 67.84px; fill: #ebebea; }
+.heart span { position: absolute; left: 50%; top: calc(50% - 2px); transform: translate(-50%, -58%); color: #000; font: 300 18px/1 var(--papillon-display-font, Georgia, serif); }
+.help { margin: 12px 0 0; color: #999; font-size: 12px; }
+.actions { display: flex; justify-content: center; gap: 24px; padding: 36px 0 0; background: white; }
+.actions button { min-height: 44px; border: 0; background: transparent; color: #111; cursor: pointer; font-size: 12px; }
+.notice { min-height: 1.5em; margin: 0; color: #666; text-align: center; font-size: 12px; }
+.confetti { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 50; }
+@media (prefers-reduced-motion: reduce) { .heart, .heart[data-phase="released"] { transition: none; animation: none; } }
