@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { componentTests } from "@/components/component-tests/registry";
+import { componentTests } from "@/app/components/component-tests/registry";
 import styles from "./page.module.css";
 
 export default function ComponentTestListPage() {
