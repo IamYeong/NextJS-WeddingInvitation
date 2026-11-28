@@ -14,15 +14,17 @@ import Guestbook from "@/app/components/papillon/details/Guestbook";
 import WeddingGift from "@/app/components/papillon/details/WeddingGift";
 import Information from "@/app/components/papillon/details/Information";
 import WeddingHome from "@/app/components/wedding-home/WeddingHome";
-import type { CoupleNames } from "@/app/content/couple";
+import type { CoupleNames, FamilyNames } from "@/app/content/couple";
 import { wedding } from "@/app/content/wedding";
 import type { InvitationSection } from "@/server/domain/invitation/entity/Invitation";
 import styles from "./InvitationView.module.css";
 
-export default function InvitationView({ sections, couple, preview = false }: { sections: InvitationSection[]; couple: CoupleNames; preview?: boolean }) {
+export default function InvitationView({ sections, couple, family, preview = false }: { sections: InvitationSection[]; couple: CoupleNames; family?: FamilyNames; preview?: boolean }) {
   const [letterMode, setLetterMode] = useState<LetterMode>("handwriting");
-  const groom = { name: couple.groom.fullName || "신랑" };
-  const bride = { name: couple.bride.fullName || "신부" };
+  const groomParents = family?.groomParents.join(" · ") ?? "";
+  const brideParents = family?.brideParents.join(" · ") ?? "";
+  const groom = { name: couple.groom.fullName || "신랑", familyDescription: groomParents ? `${groomParents}의 아들` : undefined };
+  const bride = { name: couple.bride.fullName || "신부", familyDescription: brideParents ? `${brideParents}의 딸` : undefined };
   return <div className={styles.page}>{sections.map(section => {
     const media = section.media.map(item => ({ id: item.id, src: item.url, alt: item.alt, type: item.type }));
     const photo = (index: number) => media[index] ? { src: media[index].src, alt: media[index].alt } : undefined;
@@ -30,7 +32,7 @@ export default function InvitationView({ sections, couple, preview = false }: { 
       cover: <Cover groom={groom} bride={bride} photo={photo(0)} date={wedding.date} venue={wedding.venue} />,
       invitation: <Invitation groom={{ ...groom, photo: photo(0) }} bride={{ ...bride, photo: photo(1) }} message={wedding.overview.message} handwrittenMessage={photo(2)} mode={letterMode} onModeChange={setLetterMode} date={wedding.date} venue={wedding.venue} />,
       media: <WeddingMedia media={media[0]} />,
-      letters: <Letters groom={{ image: photo(0), message: "사랑하는 아들아! 한 사람과 평생을 약속하고 새로운 가정을 준비하는 너를 보니 참 든든하고 대견하구나. 앞으로 좋은 날도 어려운 날도 함께 나누며 서로에게 힘이 되어주길 바란다. 두 사람의 시작을 진심으로 축복한다!" }} bride={{ image: photo(1), message: "사랑하는 우리 딸, 평생을 함께하고 싶은 사람을 만나 새로운 출발을 앞두고 있구나. 언제나 서로를 존중하며 웃음이 머무는 가정을 만들어가길 바랄게. 네가 걸어갈 앞날에 따뜻한 행복이 오래 함께 하기를…" }} mode={letterMode} onModeChange={setLetterMode} />,
+      letters: <Letters groom={{ image: photo(0), sender: groomParents, message: "사랑하는 아들아! 한 사람과 평생을 약속하고 새로운 가정을 준비하는 너를 보니 참 든든하고 대견하구나. 앞으로 좋은 날도 어려운 날도 함께 나누며 서로에게 힘이 되어주길 바란다. 두 사람의 시작을 진심으로 축복한다!" }} bride={{ image: photo(1), sender: brideParents, message: "사랑하는 우리 딸, 평생을 함께하고 싶은 사람을 만나 새로운 출발을 앞두고 있구나. 언제나 서로를 존중하며 웃음이 머무는 가정을 만들어가길 바랄게. 네가 걸어갈 앞날에 따뜻한 행복이 오래 함께 하기를…" }} mode={letterMode} onModeChange={setLetterMode} />,
       calendar: <Calendar year={wedding.year} month={wedding.month} day={wedding.day} groomName={groom.name} brideName={bride.name} />,
       "photo-book": <PhotoBook media={media} />,
       location: <Location />,
