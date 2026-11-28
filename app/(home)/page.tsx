@@ -13,6 +13,10 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function Home() {
   const couple = await getWeddingCouple();
   let sections = defaultSections;
-  sections = (await getInvitationRepository().getPublished())?.sections ?? defaultSections;
+  try {
+    sections = (await getInvitationRepository().getPublished())?.sections ?? defaultSections;
+  } catch {
+    console.error("청첩장 설정을 불러오지 못해 기본 구성을 표시합니다.");
+  }
   return <main><InvitationView sections={sections} couple={couple} /></main>;
 }
