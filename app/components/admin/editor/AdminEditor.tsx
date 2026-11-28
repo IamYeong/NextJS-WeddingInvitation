@@ -41,7 +41,9 @@ export default function AdminEditor({ Preview }: { Preview: ComponentType<{ sect
     try {
       const response = await fetch("/api/admin/layout/publish", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sections }) });
       if (!response.ok) { const data = await response.json().catch(() => ({})) as { message?: string }; throw new Error(data.message || "적용하지 못했습니다. 설정과 연결 상태를 확인해 주세요."); }
-      setNotice("청첩장에 적용했습니다.");
+      const saved = await response.json() as { sections: EditorSection[] };
+      setSections(saved.sections);
+      setNotice("청첩장에 적용했습니다. 열려 있는 청첩장은 새로고침해 주세요.");
     } catch (cause) { setError(cause instanceof Error ? cause.message : "적용하지 못했습니다."); }
     finally { setSaving(false); }
   }
