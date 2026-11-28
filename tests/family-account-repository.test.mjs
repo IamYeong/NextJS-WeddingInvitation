@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import ts from "typescript";
 
-const source = readFileSync("server/data/sheet/FamilyAccountRepositoryImpl.ts", "utf8");
+const source = readFileSync("server/data/google/family-accounts/repository/FamilyAccountRepositoryImpl.ts", "utf8");
 const compiled = ts.transpileModule(source, {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
 }).outputText;
