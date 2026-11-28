@@ -16,13 +16,23 @@ export default function SectionEditor({ section, onChange, onRemove }: {
   if (!section) return <section className={styles.detail}><p>목록에서 편집할 섹션을 선택해 주세요.</p></section>;
   const definition = sectionCatalog[section.component];
   function update(media: EditorMedia[]) { if (section) onChange({ ...section, media }); }
+  function move(index: number, delta: number) {
+    if (!section) return;
+    const target = index + delta;
+    if (target < 0 || target >= section.media.length) return;
+    const media = [...section.media];
+    [media[index], media[target]] = [media[target], media[index]];
+    update(media);
+  }
   return <section className={styles.detail}>
     <div className={styles.row}><h2>{definition?.title ?? section.component}</h2><button type="button" className={styles.textButton} onClick={() => onRemove(section.id)}>섹션 제외</button></div>
     {definition?.maxMedia ? <>
       <p className={styles.hint}>사진과 영상은 전체 미리보기에서 확인한 뒤 적용됩니다.</p>
       <div className={styles.chosen}>{section.media.map((item, index) => <div key={item.id}>
         {item.type === "video" ? <span>영상</span> : <img src={item.url} alt={item.alt} loading="lazy" />}
-        <button type="button" onClick={() => update(section.media.filter((_, i) => i !== index))} aria-label={`${item.alt || `미디어 ${index + 1}`} 제거`}>×</button>
+        <div className={styles.mediaControls}><button type="button" onClick={() => move(index, -1)} disabled={index === 0} aria-label={`${item.alt || `미디어 ${index + 1}`} 앞쪽으로 이동`}>↑</button>
+        <button type="button" onClick={() => move(index, 1)} disabled={index === section.media.length - 1} aria-label={`${item.alt || `미디어 ${index + 1}`} 뒤쪽으로 이동`}>↓</button>
+        <button type="button" onClick={() => update(section.media.filter((_, i) => i !== index))} aria-label={`${item.alt || `미디어 ${index + 1}`} 제거`}>×</button></div>
       </div>)}</div>
       <MediaUrlInput key={`url-${section.id}`} accepts={definition.accept} selected={section.media} max={definition.maxMedia} onChange={update} />
       <button className={styles.secondary} type="button" onClick={() => setPicking(!picking)}>사진 찾기</button>
