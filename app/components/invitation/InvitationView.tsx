@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+import type { LetterMode } from "@/app/components/papillon/introduction/HandwritingToggle";
 import Cover from "@/app/components/papillon/introduction/Cover";
 import Invitation from "@/app/components/papillon/introduction/Invitation";
 import Letters from "@/app/components/papillon/introduction/Letters";
@@ -18,6 +20,7 @@ import type { InvitationSection } from "@/server/domain/invitation/entity/Invita
 import styles from "./InvitationView.module.css";
 
 export default function InvitationView({ sections, couple, preview = false }: { sections: InvitationSection[]; couple: CoupleNames; preview?: boolean }) {
+  const [letterMode, setLetterMode] = useState<LetterMode>("handwriting");
   const groom = { name: couple.groom.fullName || "신랑" };
   const bride = { name: couple.bride.fullName || "신부" };
   return <div className={styles.page}>{sections.map(section => {
@@ -25,9 +28,9 @@ export default function InvitationView({ sections, couple, preview = false }: { 
     const photo = (index: number) => media[index] ? { src: media[index].src, alt: media[index].alt } : undefined;
     const nodes: Record<string, React.ReactNode> = {
       cover: <Cover groom={groom} bride={bride} photo={photo(0)} date={wedding.date} venue={wedding.venue} />,
-      invitation: <Invitation groom={{ ...groom, photo: photo(0) }} bride={{ ...bride, photo: photo(1) }} message={wedding.overview.message} handwrittenMessage={photo(2)} date={wedding.date} venue={wedding.venue} />,
+      invitation: <Invitation groom={{ ...groom, photo: photo(0) }} bride={{ ...bride, photo: photo(1) }} message={wedding.overview.message} handwrittenMessage={photo(2)} mode={letterMode} onModeChange={setLetterMode} date={wedding.date} venue={wedding.venue} />,
       media: <WeddingMedia media={media[0]} />,
-      letters: <Letters groom={{ image: photo(0) }} bride={{ image: photo(1) }} />,
+      letters: <Letters groom={{ image: photo(0), message: "사랑하는 아들아! 한 사람과 평생을 약속하고 새로운 가정을 준비하는 너를 보니 참 든든하고 대견하구나. 앞으로 좋은 날도 어려운 날도 함께 나누며 서로에게 힘이 되어주길 바란다. 두 사람의 시작을 진심으로 축복한다!" }} bride={{ image: photo(1), message: "사랑하는 우리 딸, 평생을 함께하고 싶은 사람을 만나 새로운 출발을 앞두고 있구나. 언제나 서로를 존중하며 웃음이 머무는 가정을 만들어가길 바랄게. 네가 걸어갈 앞날에 따뜻한 행복이 오래 함께 하기를…" }} mode={letterMode} onModeChange={setLetterMode} />,
       calendar: <Calendar year={wedding.year} month={wedding.month} day={wedding.day} groomName={groom.name} brideName={bride.name} />,
       "photo-book": <PhotoBook media={media} />,
       location: <Location />,
