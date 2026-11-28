@@ -1,8 +1,8 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { getAdminAuthService } from "@/server/data/adminComposition";
 import { ADMIN_SESSION_COOKIE } from "./session";
 
-export function beginAdminLogin() {
+export function beginAdminLogin(request: NextRequest) {
   try {
     const { url, state, verifier, secure } = getAdminAuthService().begin();
     const response = NextResponse.redirect(url);
@@ -12,5 +12,9 @@ export function beginAdminLogin() {
     response.cookies.delete(ADMIN_SESSION_COOKIE);
     response.headers.set("Cache-Control", "no-store");
     return response;
-  } catch { return NextResponse.json({ message: "관리자 인증 설정이 필요합니다." }, { status: 503 }); }
+  } catch {
+    const response = NextResponse.redirect(new URL("/admin?auth=config", request.url));
+    response.headers.set("Cache-Control", "no-store");
+    return response;
+  }
 }

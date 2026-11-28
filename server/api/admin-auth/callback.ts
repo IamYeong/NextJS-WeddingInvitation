@@ -6,7 +6,11 @@ export async function completeAdminLogin(request: NextRequest) {
   const service = getAdminAuthService();
   let origin: string;
   try { origin = service.origin(); }
-  catch { return NextResponse.json({ message: "관리자 인증 설정이 필요합니다." }, { status: 503 }); }
+  catch {
+    const response = NextResponse.redirect(new URL("/admin?auth=config", request.url));
+    response.headers.set("Cache-Control", "no-store");
+    return response;
+  }
   const denied = () => {
     const response = NextResponse.redirect(new URL("/admin?auth=denied", origin));
     response.cookies.delete("admin_oauth_state");
