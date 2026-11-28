@@ -6,13 +6,14 @@ import styles from "./Guestbook.module.css";
 
 type Message = { id: string; authorNickname: string; content: string; createdAt: string };
 type Guest = { nickname: string; provider: string };
-const pageSize = 5;
+const pageSize = 4;
 
 export default function Guestbook() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [guest, setGuest] = useState<Guest | null>(null);
   const [page, setPage] = useState(1);
   const [content, setContent] = useState("");
+  const [writing, setWriting] = useState(false);
   const [notice, setNotice] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const pages = Math.max(1, Math.ceil(messages.length / pageSize));
@@ -36,25 +37,27 @@ export default function Guestbook() {
     setSubmitting(true); setNotice("");
     try {
       const result = await guestbookClient.create.mutate({ content });
-      setMessages(current => [result.comment, ...current]); setContent(""); setPage(1); setNotice("축하 메시지를 남겼어요.");
+      setMessages(current => [result.comment, ...current]); setContent(""); setPage(1); setWriting(false); setNotice("축하 메시지를 남겼어요.");
     } catch { setNotice("메시지를 남기지 못했어요. 다시 시도해주세요."); }
     finally { setSubmitting(false); }
   }
   return <section className={styles.section} aria-labelledby="papillon-guestbook-title">
     <h2 id="papillon-guestbook-title">Guest Book</h2>
-    <p className={styles.intro}>따뜻한 축하의 한마디를 남겨주세요.</p>
-    <div className={styles.list}>{messages.slice((page - 1) * pageSize, page * pageSize).map(message =>
-      <article key={message.id} className={styles.card}><strong>{message.authorNickname}</strong><p>{message.content}</p></article>)}</div>
     <nav className={styles.pages} aria-label="방명록 페이지">
-      <button disabled={page <= 1} onClick={() => setPage(page - 1)}>이전</button><span>{page} / {pages}</span><button disabled={page >= pages} onClick={() => setPage(page + 1)}>다음</button>
+      <button type="button" disabled={page <= 1} onClick={() => setPage(page - 1)} aria-label="이전 방명록 페이지">〈</button>
+      {Array.from({ length: pages }, (_, index) => <button type="button" key={index} aria-label={`방명록 ${index + 1}페이지`} aria-current={page === index + 1 ? "page" : undefined} onClick={() => setPage(index + 1)}>{index + 1}</button>)}
+      <button type="button" disabled={page >= pages} onClick={() => setPage(page + 1)} aria-label="다음 방명록 페이지">〉</button>
     </nav>
-    {guest && guest.provider !== "anonymous" ? <form onSubmit={submit} className={styles.form}>
+    <div className={styles.list}>{messages.slice((page - 1) * pageSize, page * pageSize).map(message =>
+      <article key={message.id} className={styles.card}><p>{message.content}</p><strong>{message.authorNickname}</strong></article>)}</div>
+    <button className={styles.writeButton} type="button" onClick={() => setWriting(!writing)} aria-expanded={writing}>{writing ? "닫기" : "축하 메시지 남기기"}</button>
+    {writing && (guest && guest.provider !== "anonymous" ? <form onSubmit={submit} className={styles.form}>
       <label htmlFor="papillon-message">축하 메시지</label>
       <textarea id="papillon-message" value={content} onChange={event => setContent(event.target.value)} maxLength={500} required />
-      <button disabled={submitting} type="submit">축하 메시지 남기기</button>
+      <button disabled={submitting} type="submit">등록</button>
     </form> : <div className={styles.login}><p>메시지를 남기려면 로그인해주세요.</p>
       {["kakao", "naver", "google"].map(provider => <a key={provider} href={`/api/oauth/login/${provider}?returnTo=${encodeURIComponent("/")}`}>{provider} 로그인</a>)}
-    </div>}
+    </div>)}
     <p role="status" className={styles.notice}>{notice}</p>
   </section>;
 }

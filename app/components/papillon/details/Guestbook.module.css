@@ -1,15 +1,17 @@
-.section { padding: 20% 8%; text-align: center; }
-.section h2 { margin: 0 0 9%; font: 400 28px/1.2 var(--papillon-display-font, Georgia, serif); }
-.intro { margin: 0 0 25px; font-size: 14px; }
-.list { display: grid; gap: 8px; text-align: left; }
-.card { padding: 16px; background: #f5f5f5; font-size: 13px; }
-.card p { margin: 8px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.7; }
-.pages { display: flex; justify-content: center; align-items: center; gap: 18px; margin: 24px 0; font-size: 13px; }
-.pages button { border: 0; background: transparent; cursor: pointer; }
+.section { padding: 90px 8cqw; text-align: center; }
+.section h2 { margin: 0 0 9cqw; font: 700 15px/1.2 var(--papillon-display-font, Georgia, serif); letter-spacing: .1em; text-transform: uppercase; }
+.list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; text-align: left; }
+.card { display: flex; flex-direction: column; justify-content: space-between; min-height: 168px; padding: 22px 24px; background: #f5f5f5; font-size: 12px; line-height: 1.7; }
+.card p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.card strong { margin-top: 16px; color: #888; font-size: 12px; font-weight: 400; }
+.pages { display: flex; justify-content: center; align-items: center; gap: 2px; margin: 0 0 8cqw; font: 14px Georgia, serif; }
+.pages button { width: 40px; height: 40px; border: 0; background: transparent; font: inherit; cursor: pointer; }
+.pages button[aria-current='page'] { background: #d2d2d2; border-radius: 50%; }
 .pages button:disabled { opacity: .35; }
-.form { display: grid; gap: 8px; text-align: left; font-size: 13px; }
+.writeButton, .form button { min-width: 180px; min-height: 44px; margin-top: 9cqw; border: 0; background: #353535; color: white; cursor: pointer; }
+.form { display: grid; gap: 8px; margin-top: 20px; text-align: left; font-size: 13px; }
 .form textarea { min-height: 90px; resize: vertical; border: 1px solid #ddd; padding: 10px; font: inherit; }
-.form button { min-height: 44px; background: #353535; color: white; border: 0; cursor: pointer; }
-.login { font-size: 13px; }
+.form button { margin-top: 0; }
+.login { margin-top: 20px; font-size: 13px; }
 .login a { display: inline-block; padding: 10px; margin: 4px; color: #333; border: 1px solid #ddd; text-decoration: none; }
 .notice { min-height: 1.5em; font-size: 12px; }
