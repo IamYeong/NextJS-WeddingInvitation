@@ -76,6 +76,19 @@ test('Papillon assets, interactions and isolated administrator workflow', { time
     await page.waitForTimeout(100);
     const envelope = page.locator('[class*=Cover_envelopeViewport]');
     assert.equal(await envelope.evaluate(e => getComputedStyle(e).visibility), 'visible');
+    for (const viewport of [{ width: 320, height: 2000 }, { width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+      await page.setViewportSize(viewport);
+      await page.evaluate(() => scrollTo(0, 0));
+      const coverage = await envelope.evaluate(e => {
+        const shape = e.firstElementChild;
+        const box = shape.getBoundingClientRect();
+        const fill = getComputedStyle(shape, '::after');
+        return { bottom: box.bottom + parseFloat(fill.height), color: fill.backgroundColor, top: box.top };
+      });
+      assert.ok(coverage.top < viewport.height && coverage.bottom >= viewport.height, `envelope should reach bottom at ${viewport.width}x${viewport.height}`);
+      assert.equal(coverage.color, 'rgb(230, 230, 230)');
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
     await page.evaluate(() => scrollTo(0, 200));
     await page.waitForTimeout(100);
     assert.ok(Math.abs(await envelope.evaluate(e => e.firstElementChild.getBoundingClientRect().top) - 527.47) < 2);
