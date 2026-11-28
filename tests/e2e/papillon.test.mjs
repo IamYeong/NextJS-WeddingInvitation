@@ -1,0 +1,125 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { createHmac, createHash } from 'node:crypto';
+import { readFile, mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { createServer } from 'node:net';
+import { chromium } from 'playwright';
+
+const testSecret = 'fixture-only-0123456789-abcdefghijklmnopqrstuvwxyz';
+const testEmail = 'fixture@example.test';
+const assets = {
+  'invite-handwriting.webp': '666e2c7fffce936bfc0875f566aa6898e32c28fa3b750852666a6f83ce0e6e58',
+  'groom-letter.webp': '47ea1680aa67a00e2b110c183c07138f587513b1aecc119f7eeed06c1b2b5820',
+  'bride-letter.webp': '96a8a1b313e77fac314c7d38d46a89afffd711a5580708cb52ed88505e89958b',
+  'envelope.svg': 'fa417b315720530b5be7e49ae61d702e9a367efc8eaefdf1ef349f6c8c3d4375',
+};
+
+async function freePort() {
+  const server = createServer();
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const port = server.address().port;
+  await new Promise(resolve => server.close(resolve));
+  return port;
+}
+async function waitForServer(url, child) {
+  for (let i = 0; i < 100; i++) {
+    if (child.exitCode !== null) throw new Error(`Next exited with ${child.exitCode}`);
+    try { if ((await fetch(url)).ok) return; } catch { /* Starting. */ }
+    await new Promise(resolve => setTimeout(resolve, 100));
+  }
+  throw new Error('Next server did not start');
+}
+function sessionCookie() {
+  const payload = Buffer.from(JSON.stringify({ subject: 'fixture', email: testEmail, expiresAt: Date.now() + 3600000 })).toString('base64url');
+  return `${payload}.${createHmac('sha256', testSecret).update(payload).digest('base64url')}`;
+}
+
+test('Papillon assets, interactions and isolated administrator workflow', { timeout: 90000 }, async () => {
+  for (const [file, hash] of Object.entries(assets)) {
+    const bytes = await readFile(join('app/assets/papillon', file));
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), hash, file);
+  }
+  const temp = await mkdtemp(join(tmpdir(), 'wedding-papillon-e2e-'));
+  const port = await freePort(); const origin = `http://127.0.0.1:${port}`;
+  const server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-H', '127.0.0.1', '-p', String(port)], {
+    env: { ...process.env, INVITATION_STORAGE: 'sqlite', INVITATION_SQLITE_PATH: join(temp, 'invitation.sqlite'), GOOGLE_SHEETS_ID: '', GOOLGE_SERVICE_ACCOUNT_KEY_JSON: '', ADMIN_GOOGLE_EMAIL: testEmail, ADMIN_SESSION_SECRET: testSecret, ADMIN_OAUTH_ORIGIN: origin, GOOGLE_CLIENT_ID: 'fixture', GOOGLE_CLIENT_SECRET: 'fixture' },
+    stdio: 'ignore',
+  });
+  let browser;
+  try {
+    await waitForServer(origin, server);
+    const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
+    browser = await chromium.launch({ headless: true, ...(executablePath ? { executablePath } : {}) });
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'ko-KR' });
+    await context.route('**/*', route => {
+      const url = new URL(route.request().url());
+      return url.origin === origin ? route.continue() : route.abort();
+    });
+    const page = await context.newPage();
+    await page.goto(origin, { waitUntil: 'load' });
+    await page.waitForTimeout(500);
+    for (const img of await page.locator('img[alt*="손글씨"]').all()) {
+      await img.scrollIntoViewIfNeeded();
+      await img.evaluate(async node => { await node.decode(); if (!node.naturalWidth) throw new Error('Handwriting image did not load'); });
+    }
+    await page.evaluate(() => scrollTo(0, 0));
+    await page.waitForTimeout(100);
+    const envelope = page.locator('[class*=Cover_envelopeViewport]');
+    assert.equal(await envelope.evaluate(e => getComputedStyle(e).visibility), 'visible');
+    await page.evaluate(() => scrollTo(0, 200));
+    await page.waitForTimeout(100);
+    assert.ok(Math.abs(await envelope.evaluate(e => e.firstElementChild.getBoundingClientRect().top) - 527.47) < 2);
+    await page.getByRole('button', { name: '텍스트', exact: true }).first().click();
+    await page.waitForFunction(() => [...document.querySelectorAll('button')].filter(e => e.textContent === '텍스트').every(e => e.getAttribute('aria-pressed') === 'true'));
+    assert.equal(await page.locator('img[alt*="손글씨"]').count(), 0);
+    await page.getByRole('button', { name: '손글씨', exact: true }).last().click();
+    assert.equal(await page.locator('img[alt*="손글씨"]').count(), 3);
+    assert.equal(await page.locator('[class*=Calendar_calendar]').evaluate(e => getComputedStyle(e).backgroundColor), 'rgb(53, 53, 53)');
+    await page.getByRole('button', { name: '썸네일', exact: true }).click();
+    await page.getByRole('button', { name: '사진 2 선택' }).click();
+    assert.equal(await page.getByRole('button', { name: '사진 2 선택' }).getAttribute('aria-pressed'), 'true');
+    await page.getByRole('button', { name: '사진 크게 보기', exact: true }).click();
+    assert.equal(await page.locator('dialog[open]').count(), 1);
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('dialog[open]').count(), 0);
+    const heart = page.getByRole('button', { name: '하트 눌러 축하하기' });
+    await heart.click(); await heart.click();
+    assert.equal(await heart.innerText(), '2');
+    await page.reload({ waitUntil: 'load' });
+    await page.waitForFunction(() => document.querySelector('[aria-label="하트 눌러 축하하기"]')?.textContent.trim() === '2');
+    assert.equal(await heart.innerText(), '2');
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.reload({ waitUntil: 'load' });
+    const book = page.locator('[class*=PhotoBook_book]');
+    const bounds = await book.boundingBox();
+    assert.ok(Math.abs(bounds.width - 430) < 1 && bounds.height < 1000, 'desktop content uses the card width');
+
+    await context.addCookies([{ name: 'admin_session', value: sessionCookie(), url: origin }]);
+    await page.goto(`${origin}/admin`, { waitUntil: 'load' });
+    await page.getByRole('button', { name: '포토북', exact: true }).click();
+    await page.getByLabel('공개 사진·영상 URL').fill('https://images.example.test/photo.webp');
+    await page.getByLabel('설명', { exact: true }).fill('테스트 사진');
+    await page.getByRole('button', { name: 'URL 추가' }).click();
+    await page.getByRole('button', { name: '테스트 사진 앞쪽으로 이동' }).click();
+    const list = page.getByRole('region', { name: '청첩장 섹션 목록' });
+    await list.locator('ol li').first().getByRole('button', { name: '아래로 이동' }).click();
+    await page.getByRole('button', { name: '적용', exact: true }).click();
+    await page.getByText('청첩장에 적용했습니다.').waitFor();
+    const response = await page.request.get(`${origin}/api/admin/layout`);
+    const data = await response.json();
+    assert.equal(data.sections[0].component, 'invitation');
+    assert.equal(data.sections.find(section => section.component === 'photo-book').media[5].alt, '테스트 사진');
+    await context.close();
+  } finally {
+    if (browser) await browser.close();
+    if (server.exitCode === null) {
+      server.kill('SIGTERM');
+      await new Promise(resolve => server.once('exit', resolve));
+    }
+    await rm(temp, { recursive: true, force: true });
+  }
+});
