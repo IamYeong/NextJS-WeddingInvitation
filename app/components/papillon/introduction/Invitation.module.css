@@ -1,11 +1,11 @@
-.invitation { position: relative; padding: 20cqw 0 90px; text-align: center; color: #111; }
+.invitation { position: relative; padding: 17cqw 0 90px; text-align: center; color: #111; }
 .title { margin: 0 0 9cqw; font: 700 15px/1.2 var(--papillon-display-font, Georgia, serif); text-transform: uppercase; letter-spacing: .1em; }
 .message { max-width: 310px; margin: 0 auto; white-space: pre-line; font-size: 14px; line-height: 2; word-break: keep-all; }
-.handwriting { display: block; width: 77%; max-width: 330px; height: auto; margin: 0 auto; mix-blend-mode: multiply; }
+.handwriting { display: block; width: 64.68%; max-width: none; height: auto; margin: 0 auto; mix-blend-mode: multiply; }
 .portraits { display: flex; justify-content: center; gap: 17cqw; margin: 9cqw 0; padding: 10cqw 0; background: #f5f5f5; }
-.person { display: grid; justify-items: center; gap: 10px; width: 100px; font-size: 14px; }
-.label { font: 400 16px var(--papillon-display-font, Georgia, serif); }
-.portrait { width: 90px; height: 90px; object-fit: cover; border-radius: 50%; }
+.person { display: grid; justify-items: center; gap: 10px; width: 24cqw; font-size: 14px; }
+.label { font: 400 14px var(--papillon-display-font, Georgia, serif); text-transform: uppercase; letter-spacing: .1em; }
+.portrait { width: 24cqw; height: 24cqw; object-fit: cover; border-radius: 50%; }
 .family { font-size: 14px; line-height: 1.9; }
 .family p { margin: 0; }
 .family strong { margin-left: 8px; }
