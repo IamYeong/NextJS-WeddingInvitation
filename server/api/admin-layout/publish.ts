@@ -1,3 +1,4 @@
+import { getAdminAuthService } from "@/server/data/adminComposition";
 import { getAdminSession } from "@/server/api/admin-auth/session";
 import { getInvitationRepository } from "@/server/api/invitation/repository";
 import { createPublishInvitation } from "@/server/domain/invitation/usecase/publishInvitation";
@@ -6,7 +7,7 @@ import type { InvitationSection } from "@/server/domain/invitation/entity/Invita
 
 export async function publishLayout(request: Request) {
   if (!await getAdminSession()) return Response.json({ message: "관리자 로그인이 필요합니다." }, { status: 401 });
-  if (!process.env.ADMIN_OAUTH_ORIGIN || request.headers.get("origin") !== process.env.ADMIN_OAUTH_ORIGIN) return Response.json({ message: "요청이 거부되었습니다." }, { status: 403 });
+  if (!getAdminAuthService().isTrustedOrigin(request.headers.get("origin"))) return Response.json({ message: "요청이 거부되었습니다." }, { status: 403 });
   let sections: InvitationSection[];
   try {
     const data: unknown = await request.json();
