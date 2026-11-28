@@ -151,6 +151,7 @@ test('Papillon assets, interactions and isolated administrator workflow', { time
     const bounds = await book.boundingBox();
     assert.ok(Math.abs(bounds.width - 430) < 1 && bounds.height < 1000, 'desktop content uses the card width');
 
+    await context.route('**/api/admin/media', route => route.fulfill({ json: { items: [{ id: 'drive-fixture', name: 'Drive 테스트', url: '/api/admin/media/drive-fixture/thumbnail', alt: 'Drive 테스트', type: 'image', thumbnailUrl: null }], nextCursor: null } }));
     await context.addCookies([{ name: 'admin_session', value: sessionCookie(), url: origin }]);
     await page.goto(`${origin}/admin`, { waitUntil: 'load' });
     await page.getByRole('button', { name: '포토북', exact: true }).click();
@@ -166,6 +167,40 @@ test('Papillon assets, interactions and isolated administrator workflow', { time
     const data = await response.json();
     assert.equal(data.sections[0].component, 'invitation');
     assert.equal(data.sections.find(section => section.component === 'photo-book').media[5].alt, '테스트 사진');
+    await page.getByRole('button', { name: '초대의 글과 프로필', exact: true }).click();
+    await page.getByRole('button', { name: '신부 사진 URL 교체' }).click();
+    await page.getByRole('button', { name: '웨딩 미디어', exact: true }).click();
+    assert.equal(await page.getByRole('button', { name: 'URL 교체', exact: true }).count(), 0);
+    await page.getByRole('button', { name: '초대의 글과 프로필', exact: true }).click();
+    await page.getByRole('button', { name: '신부 사진 URL 교체' }).click();
+    await page.getByRole('button', { name: 'Drive 사진·영상 찾기' }).click();
+    await page.getByRole('button', { name: '신부 사진 제거' }).click();
+    assert.equal(await page.getByRole('button', { name: 'URL 교체', exact: true }).count(), 0);
+    await page.getByRole('button', { name: '신랑 사진 URL 교체' }).click();
+    await page.locator('[class*=admin_mediaItem]').filter({ hasText: 'Drive 테스트' }).click();
+    assert.equal(await page.getByRole('button', { name: 'URL 교체', exact: true }).count(), 0);
+    await page.locator('[class*=admin_mediaItem]').filter({ hasText: 'Drive 테스트' }).click();
+    await page.reload({ waitUntil: 'load' });
+    await page.getByRole('button', { name: '초대의 글과 프로필', exact: true }).click();
+    await page.getByRole('button', { name: '신부 사진 URL 교체' }).click();
+    await page.getByLabel('공개 사진·영상 URL').fill('https://images.example.test/bride.webp');
+    await page.getByLabel('설명', { exact: true }).fill('새 신부 사진');
+    await page.getByRole('button', { name: 'URL 교체', exact: true }).click();
+    await page.getByRole('button', { name: '웨딩 미디어', exact: true }).click();
+    await page.getByLabel('공개 사진·영상 URL').fill('https://images.example.test/video.mp4');
+    await page.getByLabel('설명', { exact: true }).fill('새 영상');
+    await page.getByLabel('종류').selectOption('video');
+    await page.getByRole('button', { name: 'URL 추가' }).click();
+    await page.getByRole('button', { name: '적용', exact: true }).click();
+    await page.getByText('청첩장에 적용했습니다.').waitFor();
+    const saved = await (await page.request.get(`${origin}/api/admin/layout`)).json();
+    const invitation = saved.sections.find(section => section.component === 'invitation').media;
+    assert.deepEqual(invitation.map(item => item.alt), ['신랑 사진', '새 신부 사진', '손글씨 초대글']);
+    assert.equal(invitation[1].url, 'https://images.example.test/bride.webp');
+    const video = saved.sections.find(section => section.component === 'media').media[0];
+    assert.equal(video.type, 'video');
+    assert.equal(video.url, 'https://images.example.test/video.mp4');
+
     await context.close();
   } finally {
     if (browser) await browser.close();
