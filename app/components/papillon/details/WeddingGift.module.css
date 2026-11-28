@@ -1,11 +1,15 @@
-.section { padding: 90px 0; text-align: center; }
-.section h2 { margin: 0 0 9%; font: 400 28px/1.2 var(--papillon-display-font, Georgia, serif); }
+.section { padding: 45px 0 90px; text-align: center; }
+.section h2 { margin: 0 0 9cqw; font: 700 15px/1.2 var(--papillon-display-font, Georgia, serif); letter-spacing: .1em; text-transform: uppercase; }
 .intro { margin: 0 8% 30px; font-size: 14px; line-height: 1.8; }
 .groups { width: 84%; margin: auto; font-size: 14px; }
 .groups details + details { margin-top: 9px; }
-.groups summary { display: grid; min-height: 58px; place-items: center; cursor: pointer; background: #ebebea; font-weight: 600; list-style: none; }
+.groups summary { display: flex; justify-content: center; align-items: center; gap: 12px; min-height: 58px; cursor: pointer; background: #ebebea; font-weight: 600; list-style: none; }
 .groups summary::-webkit-details-marker { display: none; }
-.member { display: flex; align-items: center; gap: 8px; padding: 14px; background: #f7f7f7; text-align: left; }
-.member span { flex: 1; overflow-wrap: anywhere; }
-.member button { border: 1px solid #aaa; background: white; padding: 6px 10px; cursor: pointer; }
+.chevron { width: 6px; height: 6px; border: solid currentColor; border-width: 0 1px 1px 0; transform: translateY(-2px) rotate(45deg); }
+details[open] .chevron { transform: translateY(2px) rotate(225deg); }
+.member { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 18px 20px; background: #fafafa; text-align: left; }
+.member div { min-width: 0; overflow-wrap: anywhere; }
+.member strong { font-size: 14px; }
+.member p { margin: 0; color: #646464; font-size: 12px; line-height: 1.6; }
+.member button { flex: none; min-height: 36px; padding: 0 10px; border: 0; border-radius: 2px; background: #000; color: #fff; cursor: pointer; font-size: 12px; }
 .notice { min-height: 1.5em; font-size: 12px; color: #666; }

@@ -36,10 +36,10 @@ export default function WeddingGift() {
       {status === "ready" && groups.map(group => {
         const members = group.roles.flatMap(role => accounts.filter(account => account.role === role));
         if (!members.length) return null;
-        return <details key={group.title}><summary>{group.title}</summary>
+        return <details key={group.title}><summary>{group.title}<span className={styles.chevron} aria-hidden="true" /></summary>
           {members.map(account => <article className={styles.member} key={account.role}>
-            <strong>{account.name}</strong><span>{account.accountNumber || "계좌 정보를 준비하고 있어요."}</span>
-            {account.accountNumber && <button onClick={() => void copy(account)} aria-label={`${account.name} 계좌 복사`}>복사</button>}
+            <div><strong>{account.name}</strong><p>{account.accountNumber || "계좌 정보를 준비하고 있어요."}</p></div>
+            {account.accountNumber && <button onClick={() => void copy(account)} aria-label={`${account.name} 계좌 복사`}>계좌 복사</button>}
           </article>)}
         </details>;
       })}
