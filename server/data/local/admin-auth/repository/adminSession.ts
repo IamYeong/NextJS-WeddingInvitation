@@ -1,6 +1,11 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHmac, hkdfSync, timingSafeEqual } from "node:crypto";
 
 export type AdminSession = { subject: string; email: string; expiresAt: number };
+
+export function deriveAdminSessionKey(clientSecret: string): string {
+  if (clientSecret.trim().length < 16) throw new Error("Google 클라이언트 보안 비밀번호 설정을 확인해주세요.");
+  return Buffer.from(hkdfSync("sha256", clientSecret, "wedding-invitation", "admin-session-v1", 32)).toString("hex");
+}
 
 function signature(payload: string, secret: string) {
   return createHmac("sha256", secret).update(payload).digest("base64url");
