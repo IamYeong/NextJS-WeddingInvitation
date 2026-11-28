@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import ts from "typescript";
 
-const compiled = ts.transpileModule(readFileSync("server/data/sheet/parseServiceAccountKey.ts", "utf8"), {
+const compiled = ts.transpileModule(readFileSync("server/data/google/shared/parseServiceAccountKey.ts", "utf8"), {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
 }).outputText;
 const exported = {};
