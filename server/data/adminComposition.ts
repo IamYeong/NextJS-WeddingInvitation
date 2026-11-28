@@ -10,17 +10,23 @@ function adminOrigin(value: string): string {
   if (![parsed.origin, `${parsed.origin}/`].includes(value) || (parsed.protocol !== "https:" && !(parsed.protocol === "http:" && ["localhost", "127.0.0.1"].includes(parsed.hostname)))) throw new Error();
   return parsed.origin;
 }
+function resolvedAdminOrigin(): string | null {
+  if (process.env.VERCEL_ENV === "production") {
+    const domain = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
+    if (domain) try { return adminOrigin(`https://${domain}`); } catch { /* Report a configuration problem. */ }
+    return null;
+  }
+  const explicit = process.env.ADMIN_OAUTH_ORIGIN?.trim();
+  if (explicit) try { return adminOrigin(explicit); } catch { /* Report a configuration problem. */ }
+  return null;
+}
 export function getAdminSetupIssues(): string[] {
   const issues: string[] = [];
   if (!process.env.GOOGLE_CLIENT_ID?.trim()) issues.push("GOOGLE_CLIENT_ID가 설정되지 않았습니다.");
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim();
   if (!clientSecret || clientSecret.length < 16) issues.push("GOOGLE_CLIENT_SECRET이 없거나 너무 짧습니다.");
   if (!process.env.ADMIN_GOOGLE_EMAIL?.trim()) issues.push("ADMIN_GOOGLE_EMAIL이 설정되지 않았습니다.");
-  const origin = process.env.ADMIN_OAUTH_ORIGIN?.trim();
-  try {
-    if (!origin) throw new Error();
-    adminOrigin(origin);
-  } catch { issues.push("ADMIN_OAUTH_ORIGIN은 경로 없는 HTTPS 주소여야 합니다."); }
+  if (!resolvedAdminOrigin()) issues.push("관리자 로그인 주소 설정을 확인해 주세요.");
   return issues;
 }
 function config() {
@@ -28,7 +34,7 @@ function config() {
   const clientId = process.env.GOOGLE_CLIENT_ID!.trim();
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET!.trim();
   const allowedEmail = process.env.ADMIN_GOOGLE_EMAIL!.trim();
-  const origin = adminOrigin(process.env.ADMIN_OAUTH_ORIGIN!.trim());
+  const origin = resolvedAdminOrigin()!;
   const parsed = new URL(origin);
   return { clientId, clientSecret, allowedEmail, origin, redirectUri: `${origin}/api/admin/auth/callback`, secure: parsed.protocol === "https:" };
 }
