@@ -72,10 +72,9 @@ test('Papillon assets, interactions and isolated administrator workflow', { time
       await img.scrollIntoViewIfNeeded();
       await img.evaluate(async node => { await node.decode(); if (!node.naturalWidth) throw new Error('Handwriting image did not load'); });
     }
-    await page.evaluate(() => scrollTo(0, 0));
-    await page.waitForTimeout(100);
+    await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
     const envelope = page.locator('[class*=Cover_envelopeViewport]');
-    assert.equal(await envelope.evaluate(e => getComputedStyle(e).visibility), 'visible');
+    await page.waitForFunction(() => { const e = document.querySelector('[class*=Cover_envelopeViewport]'); return e && getComputedStyle(e).visibility === 'visible'; });
     for (const viewport of [{ width: 320, height: 2000 }, { width: 390, height: 844 }, { width: 1440, height: 900 }]) {
       await page.setViewportSize(viewport);
       await page.evaluate(() => scrollTo(0, 0));
@@ -90,8 +89,10 @@ test('Papillon assets, interactions and isolated administrator workflow', { time
     }
     await page.setViewportSize({ width: 390, height: 844 });
     await page.evaluate(() => scrollTo(0, 200));
-    await page.waitForTimeout(100);
-    assert.ok(Math.abs(await envelope.evaluate(e => e.firstElementChild.getBoundingClientRect().top) - 527.47) < 2);
+    await page.waitForFunction(() => {
+      const shape = document.querySelector('[class*=Cover_envelopeViewport]')?.firstElementChild;
+      return shape && Math.abs(shape.getBoundingClientRect().top - 527.47) < 2;
+    });
     await page.getByRole('button', { name: '축하 연락하기', exact: true }).click();
     assert.equal(await page.getByText('연락처를 준비하고 있습니다.').isVisible(), true);
     await page.keyboard.press('Escape');
