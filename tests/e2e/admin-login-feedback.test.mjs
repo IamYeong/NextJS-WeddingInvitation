@@ -60,9 +60,10 @@ test('production ignores the old origin setting and uses the Vercel project doma
       await new Promise(resolve => setTimeout(resolve, 100));
     }
     const response = await fetch(`${origin}/api/admin/auth/login`, { redirect: 'manual' });
-    const google = new URL(response.headers.get('location'));
-    assert.equal(google.origin, 'https://accounts.google.com');
-    assert.equal(google.searchParams.get('redirect_uri'), 'https://example.test/api/admin/auth/callback');
+    assert.equal(response.headers.get('location'), 'https://example.test/api/admin/auth/login');
+    assert.equal(response.headers.get('set-cookie'), null);
+    const expired = await fetch(`${origin}/api/admin/auth/callback?state=bad&code=bad`, { redirect: 'manual' });
+    assert.equal(expired.headers.get('location'), 'https://example.test/admin?auth=expired');
   } finally {
     if (server.exitCode === null) { server.kill('SIGTERM'); await new Promise(resolve => server.once('exit', resolve)); }
     await rm(temp, { recursive: true, force: true });

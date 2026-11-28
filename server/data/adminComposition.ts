@@ -61,10 +61,10 @@ export function getAdminAuthService() {
     },
     async complete(input: { code: string; state: string; expectedState: string; verifier: string }) {
       const options = config();
-      if (!input.state || !input.expectedState || !equal(input.state, input.expectedState) || !input.code || !input.verifier) return null;
+      if (!input.state || !input.expectedState || !equal(input.state, input.expectedState) || !input.code || !input.verifier) return { ok: false as const, reason: "expired" as const };
       const identity = await new GoogleAdminIdentityProvider(options).getIdentity(input.code, input.verifier);
-      if (!authorizeAdmin(identity, options.allowedEmail)) return null;
-      return { value: signAdminSession({ subject: identity.subject, email: identity.email, expiresAt: Date.now() + sessionSeconds * 1000 }, deriveAdminSessionKey(options.clientSecret)), secure: options.secure, maxAge: sessionSeconds };
+      if (!authorizeAdmin(identity, options.allowedEmail)) return { ok: false as const, reason: "account" as const };
+      return { ok: true as const, value: signAdminSession({ subject: identity.subject, email: identity.email, expiresAt: Date.now() + sessionSeconds * 1000 }, deriveAdminSessionKey(options.clientSecret)), secure: options.secure, maxAge: sessionSeconds };
     },
   };
 }
