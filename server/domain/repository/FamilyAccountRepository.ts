@@ -1,5 +1,1 @@
-import type { FamilyAccount } from "../entity/FamilyAccount";
-
-export interface FamilyAccountRepository {
-  list(): Promise<FamilyAccount[]>;
-}
+export * from "@/server/domain/family-accounts/repository/FamilyAccountRepository";
