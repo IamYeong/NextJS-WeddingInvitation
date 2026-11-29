@@ -26,7 +26,7 @@ export default function WeddingGift() {
     try { await navigator.clipboard.writeText(account.accountNumber); setNotice(`${account.name} 님의 계좌번호를 복사했어요.`); }
     catch { setNotice("복사하지 못했어요. 계좌번호를 길게 눌러 복사해주세요."); }
   }
-  return <section className={styles.section} aria-labelledby="papillon-gift-title">
+  return <section className={styles.section} aria-labelledby="papillon-gift-title" data-initial-status={status}>
     <h2 id="papillon-gift-title">Wedding Gift</h2>
     <p className={styles.intro}>축복해 주시는 따뜻한 마음에 감사드립니다.</p>
     <div className={styles.groups} aria-busy={status === "loading"}>

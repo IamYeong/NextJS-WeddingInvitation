@@ -16,6 +16,7 @@ export default function Guestbook() {
   const [writing, setWriting] = useState(false);
   const [notice, setNotice] = useState("");
   const [guestStatus, setGuestStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [initialStatus, setInitialStatus] = useState<"loading" | "ready" | "error">("loading");
   const [submitting, setSubmitting] = useState(false);
   const pages = Math.max(1, Math.ceil(messages.length / pageSize));
   useEffect(() => {
@@ -26,6 +27,7 @@ export default function Guestbook() {
         guestbookClient.current.query(undefined, { signal: controller.signal }),
       ]);
       if (controller.signal.aborted) return;
+      setInitialStatus(comments.status === "fulfilled" && current.status === "fulfilled" ? "ready" : "error");
       if (comments.status === "fulfilled") setMessages(comments.value.comments);
       else setNotice("방명록을 불러오지 못했어요.");
       if (current.status === "fulfilled") {
@@ -46,7 +48,7 @@ export default function Guestbook() {
     } catch { setNotice("메시지를 남기지 못했어요. 다시 시도해주세요."); }
     finally { setSubmitting(false); }
   }
-  return <section className={styles.section} aria-labelledby="papillon-guestbook-title">
+  return <section className={styles.section} aria-labelledby="papillon-guestbook-title" data-initial-status={initialStatus}>
     <h2 id="papillon-guestbook-title">Guest Book</h2>
     <nav className={styles.pages} aria-label="방명록 페이지">
       <button type="button" disabled={page <= 1} onClick={() => setPage(page - 1)} aria-label="이전 방명록 페이지">〈</button>
