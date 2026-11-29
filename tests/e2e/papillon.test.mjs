@@ -75,6 +75,7 @@ test('Papillon assets, interactions and isolated administrator workflow', { time
     });
     const page = await context.newPage();
     await page.goto(origin, { waitUntil: 'load' });
+    await page.getByRole('button', { name: '불러온 내용 보기' }).click();
     await page.waitForTimeout(500);
     for (const img of await page.locator('img[alt*="손글씨"]').all()) {
       await img.scrollIntoViewIfNeeded();
@@ -140,6 +141,7 @@ test('Papillon assets, interactions and isolated administrator workflow', { time
     assert.ok(paintCount >= 150, `both 80-particle bursts should coexist, painted ${paintCount}`);
     assert.equal(await heart.innerText(), '2');
     await page.reload({ waitUntil: 'load' });
+    await page.getByRole('button', { name: '불러온 내용 보기' }).click();
     await page.waitForFunction(() => document.querySelector('[aria-label="하트 눌러 축하하기"]')?.textContent.trim() === '2');
     assert.equal(await heart.innerText(), '2');
 
@@ -149,6 +151,7 @@ test('Papillon assets, interactions and isolated administrator workflow', { time
     await mobile.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
     const mobilePage = await mobile.newPage();
     await mobilePage.goto(origin, { waitUntil: 'load' });
+    await mobilePage.getByRole('button', { name: '불러온 내용 보기' }).click();
     await mobilePage.waitForTimeout(500);
     await mobilePage.getByRole('button', { name: '썸네일', exact: true }).click();
     const main = mobilePage.locator('[class*=PhotoBook_mainPhoto]');
@@ -166,6 +169,7 @@ test('Papillon assets, interactions and isolated administrator workflow', { time
 
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.reload({ waitUntil: 'load' });
+    await page.getByRole('button', { name: '불러온 내용 보기' }).click();
     const book = page.locator('[class*=PhotoBook_book]');
     const bounds = await book.boundingBox();
     assert.ok(Math.abs(bounds.width - 430) < 1 && bounds.height < 1000, 'desktop content uses the card width');

@@ -19,6 +19,7 @@ async function requestJson<T>(url: string, options: RequestInit): Promise<T> {
 export function useCelebrationCount() {
   const [count, setCount] = useState(0);
   const [offline, setOffline] = useState(false);
+  const [initialStatus, setInitialStatus] = useState<"loading" | "ready" | "error">("loading");
   const batches = useRef<Batch[]>([]);
   const savedTotal = useRef(0);
   const sending = useRef<string | null>(null);
@@ -76,7 +77,8 @@ export function useCelebrationCount() {
         batches.current = batches.current.filter(batch => !batch.sealed || !applied.has(batch.id));
         savedTotal.current = result.total;
         render();
-      }).catch(() => { if (active.current) setOffline(true); }).finally(() => { initializing.current = false; if (active.current) void flush(); });
+        if (active.current) setInitialStatus("ready");
+      }).catch(() => { if (active.current) { setOffline(true); setInitialStatus("error"); } }).finally(() => { initializing.current = false; if (active.current) void flush(); });
     };
     const initialTimer = setTimeout(initialize, 0);
     const retryTimer = setInterval(() => { void flush(); }, 5000);
@@ -94,5 +96,5 @@ export function useCelebrationCount() {
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => { void flush(); }, 2000);
   }, [flush, initializeStorage, render]);
-  return { count, increment, offline };
+  return { count, increment, offline, initialStatus };
 }
