@@ -55,6 +55,13 @@ export class GoogleSheetsClient {
     );
   }
 
+  async batchUpdateValues(updates: { range: string; values: string[][] }[]) {
+    await this.request(`/${this.config.spreadsheetId}/values:batchUpdate`, {
+      method: "POST",
+      body: JSON.stringify({ valueInputOption: "RAW", data: updates.map(item => ({ range: `'${this.config.sheetName.replace(/'/g, "''")}'!${item.range}`, majorDimension: "ROWS", values: item.values })) }),
+    });
+  }
+
   async appendValues(range: string, values: string[][], options: { inputOption?: "USER_ENTERED" | "RAW"; insertDataOption?: "INSERT_ROWS" | "OVERWRITE" } = {}) {
     await this.request(
       `/${this.config.spreadsheetId}/values/${this.getRange(range)}:append?valueInputOption=${options.inputOption ?? "USER_ENTERED"}&insertDataOption=${options.insertDataOption ?? "INSERT_ROWS"}`,
