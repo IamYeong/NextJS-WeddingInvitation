@@ -31,6 +31,11 @@ export default function SectionEditor({ section, onChange, onRemove }: {
   }
   return <section className={styles.detail}>
     <div className={styles.row}><h2>{definition?.title ?? section.component}</h2><button type="button" className={styles.textButton} onClick={() => onRemove(section.id)}>섹션 제외</button></div>
+    {(["invitation", "letters"].includes(section.component) || section.component === "photo-book") && <label className={styles.add}>표시 형식
+      <select value={section.displayMode ?? (section.component === "photo-book" ? "gallery" : "handwriting")} onChange={event => onChange({ ...section, displayMode: event.target.value as EditorSection["displayMode"] })}>
+        {section.component === "photo-book" ? <><option value="gallery">갤러리</option><option value="thumbnail">썸네일</option></> : <><option value="handwriting">손글씨</option><option value="text">텍스트</option></>}
+      </select>
+    </label>}
     {definition?.maxMedia ? <>
       <p className={styles.hint}>사진과 영상은 전체 미리보기에서 확인한 뒤 적용됩니다. {section.component === "invitation" && "순서: 신랑 사진, 신부 사진, 손글씨 초대글."}{section.component === "letters" && "순서: 신랑 가족 편지, 신부 가족 편지."}</p>
       <div className={styles.chosen}>{section.media.map((item, index) => <div key={item.id}>
