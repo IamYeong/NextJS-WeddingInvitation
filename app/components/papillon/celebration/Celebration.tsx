@@ -33,6 +33,6 @@ export default function Celebration({ photo }: { photo?: InvitationMedia | null 
     <p className={styles.help}>하트를 눌러 축하해 주세요</p>
     {offline && <p role="status">축하 횟수를 저장하지 못해 다시 연결되면 전송해요.</p>}
   </section>
-  <div className={styles.actions}><button type="button" onClick={copy}>링크 복사</button><KakaoShare onError={setNotice} /></div>
+  <div className={styles.actions}><KakaoShare onError={setNotice} /><button type="button" onClick={copy} aria-label="청첩장 링크 복사"><span className={`${styles.icon} ${styles.linkIcon}`} aria-hidden="true" /><span>링크 복사</span></button></div>
   <p className={styles.notice} role="status">{notice}</p></>;
 }

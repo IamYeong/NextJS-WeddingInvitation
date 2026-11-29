@@ -143,8 +143,14 @@ test('Papillon assets, interactions and isolated administrator workflow', { time
     await page.waitForFunction(() => document.querySelector('[aria-label="하트 눌러 축하하기"]')?.textContent.trim() === '2');
     assert.equal(await heart.innerText(), '2');
 
-    await page.getByRole('button', { name: '카카오톡', exact: true }).click();
+    await page.evaluate(() => Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }));
+    await page.getByRole('button', { name: '카카오톡으로 청첩장 공유', exact: true }).click();
     assert.equal(await page.getByText('카카오톡 공유를 준비하고 있어요. 링크 복사를 이용해 주세요.').isVisible(), true);
+    await page.evaluate(() => Object.defineProperty(navigator, 'share', { value: async value => { window.__sharedUrl = value.url; }, configurable: true }));
+    await page.getByRole('button', { name: '카카오톡으로 청첩장 공유', exact: true }).click();
+    assert.equal(await page.evaluate(() => window.__sharedUrl), origin + '/');
+    await page.getByRole('button', { name: '청첩장 링크 복사' }).click();
+    assert.equal(await page.evaluate(() => window.__copiedAddress), origin + '/');
     const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     await mobile.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
     const mobilePage = await mobile.newPage();
