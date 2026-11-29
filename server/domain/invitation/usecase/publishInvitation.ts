@@ -10,6 +10,10 @@ export function createPublishInvitation(repository: InvitationRepository) {
         throw new Error("섹션 구성이 올바르지 않습니다.");
       }
       ids.add(section.id);
+      if (section.displayMode !== undefined && !(
+        (["invitation", "letters"].includes(section.component) && ["handwriting", "text"].includes(section.displayMode)) ||
+        (section.component === "photo-book" && ["gallery", "thumbnail"].includes(section.displayMode))
+      )) throw new Error("섹션 표시 형식이 올바르지 않습니다.");
       for (const media of section.media) {
         if (!media.id || !media.url || !["image", "video"].includes(media.type) || typeof media.alt !== "string") {
           throw new Error("미디어 정보가 올바르지 않습니다.");

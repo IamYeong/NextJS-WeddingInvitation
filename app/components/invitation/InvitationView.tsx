@@ -1,7 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import type { LetterMode } from "@/app/components/papillon/introduction/HandwritingToggle";
+import { useMemo } from "react";
 import BackgroundMusic from "@/app/components/papillon/music/BackgroundMusic";
 import Cover from "@/app/components/papillon/introduction/Cover";
 import Invitation from "@/app/components/papillon/introduction/Invitation";
@@ -19,23 +18,24 @@ import type { CoupleNames, FamilyNames } from "@/app/content/couple";
 import { wedding } from "@/app/content/wedding";
 import type { InvitationSection } from "@/server/domain/invitation/entity/Invitation";
 import styles from "./InvitationView.module.css";
+import InvitationLoading from "./loading/InvitationLoading";
 
 export default function InvitationView({ sections, couple, family, preview = false }: { sections: InvitationSection[]; couple: CoupleNames; family?: FamilyNames; preview?: boolean }) {
-  const [letterMode, setLetterMode] = useState<LetterMode>("handwriting");
+  const images = useMemo(() => sections.flatMap(section => section.media.filter(item => item.type === "image").map(item => item.url)), [sections]);
   const groomParents = family?.groomParents.join(" · ") ?? "";
   const brideParents = family?.brideParents.join(" · ") ?? "";
   const groom = { name: couple.groom.fullName || "신랑", familyDescription: groomParents ? `${groomParents}의 아들` : undefined };
   const bride = { name: couple.bride.fullName || "신부", familyDescription: brideParents ? `${brideParents}의 딸` : undefined };
-  return <div className={styles.page}>{!preview && <BackgroundMusic />}{sections.map(section => {
+  const page = <div className={styles.page}>{!preview && <BackgroundMusic />}{sections.map(section => {
     const media = section.media.map(item => ({ id: item.id, src: item.url, alt: item.alt, type: item.type }));
     const photo = (index: number) => media[index] ? { src: media[index].src, alt: media[index].alt } : undefined;
     const nodes: Record<string, React.ReactNode> = {
       cover: <Cover groom={groom} bride={bride} photo={photo(0)} date={wedding.date} venue={wedding.venue} />,
-      invitation: <Invitation groom={{ ...groom, photo: photo(0) }} bride={{ ...bride, photo: photo(1) }} message={wedding.overview.message} handwrittenMessage={photo(2)} mode={letterMode} onModeChange={setLetterMode} date={wedding.date} venue={wedding.venue} />,
+      invitation: <Invitation groom={{ ...groom, photo: photo(0) }} bride={{ ...bride, photo: photo(1) }} message={wedding.overview.message} handwrittenMessage={photo(2)} mode={section.displayMode === "text" ? "text" : "handwriting"} date={wedding.date} venue={wedding.venue} />,
       media: <WeddingMedia media={media[0]} />,
-      letters: <Letters groom={{ image: photo(0), sender: groomParents, message: "사랑하는 아들아! 한 사람과 평생을 약속하고 새로운 가정을 준비하는 너를 보니 참 든든하고 대견하구나. 앞으로 좋은 날도 어려운 날도 함께 나누며 서로에게 힘이 되어주길 바란다. 두 사람의 시작을 진심으로 축복한다!" }} bride={{ image: photo(1), sender: brideParents, message: "사랑하는 우리 딸, 평생을 함께하고 싶은 사람을 만나 새로운 출발을 앞두고 있구나. 언제나 서로를 존중하며 웃음이 머무는 가정을 만들어가길 바랄게. 네가 걸어갈 앞날에 따뜻한 행복이 오래 함께 하기를…" }} mode={letterMode} onModeChange={setLetterMode} />,
+      letters: <Letters groom={{ image: photo(0), sender: groomParents, message: "사랑하는 아들아! 한 사람과 평생을 약속하고 새로운 가정을 준비하는 너를 보니 참 든든하고 대견하구나. 앞으로 좋은 날도 어려운 날도 함께 나누며 서로에게 힘이 되어주길 바란다. 두 사람의 시작을 진심으로 축복한다!" }} bride={{ image: photo(1), sender: brideParents, message: "사랑하는 우리 딸, 평생을 함께하고 싶은 사람을 만나 새로운 출발을 앞두고 있구나. 언제나 서로를 존중하며 웃음이 머무는 가정을 만들어가길 바랄게. 네가 걸어갈 앞날에 따뜻한 행복이 오래 함께 하기를…" }} mode={section.displayMode === "text" ? "text" : "handwriting"} />,
       calendar: <Calendar year={wedding.year} month={wedding.month} day={wedding.day} groomName={groom.name} brideName={bride.name} />,
-      "photo-book": <PhotoBook media={media} />,
+      "photo-book": <PhotoBook media={media} displayMode={section.displayMode === "thumbnail" ? "thumbnail" : "gallery"} />,
       location: <Location />,
       guestbook: preview ? <section><h2>Guest Book</h2><p>방명록 미리보기</p></section> : <Guestbook />,
       information: <Information items={[{ title: "교통 안내", description: "교통과 주차에 관한 자세한 안내는 추후 전해드리겠습니다." }, { title: "대절버스 안내", description: "대절버스 이용 안내는 추후 전해드리겠습니다." }]} />,
@@ -45,4 +45,5 @@ export default function InvitationView({ sections, couple, family, preview = fal
     };
     return <div key={section.id}>{nodes[section.component] ?? null}</div>;
   })}</div>;
+  return preview ? page : <InvitationLoading images={images}>{page}</InvitationLoading>;
 }

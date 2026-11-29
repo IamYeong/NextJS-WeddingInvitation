@@ -8,7 +8,7 @@ import KakaoShare from "./KakaoShare";
 import styles from "./Celebration.module.css";
 
 export default function Celebration({ photo }: { photo?: InvitationMedia | null }) {
-  const { count: hearts, increment, offline } = useCelebrationCount();
+  const { count: hearts, increment, offline, initialStatus } = useCelebrationCount();
   const [phase, setPhase] = useState<"idle" | "pressed" | "released">("idle");
   const [notice, setNotice] = useState("");
   useEffect(() => {
@@ -23,7 +23,7 @@ export default function Celebration({ photo }: { photo?: InvitationMedia | null 
     try { await navigator.clipboard.writeText(window.location.href); setNotice("청첩장 링크를 복사했어요."); }
     catch { setNotice("링크를 복사하지 못했어요."); }
   }
-  return <><section className={styles.closing} aria-labelledby="celebration-title">
+  return <><section className={styles.closing} aria-labelledby="celebration-title" data-initial-status={initialStatus}>
     <h2 id="celebration-title">CELEBRATE!</h2>
     {photo?.type === "image" && <div className={styles.photo}><img src={photo.src} alt={photo.alt} loading="lazy" decoding="async" /></div>}
     <button type="button" className={styles.heart} data-phase={phase} onPointerDown={() => setPhase("pressed")} onPointerUp={() => setPhase("released")} onPointerCancel={() => setPhase("idle")} onPointerLeave={() => setPhase("idle")} onClick={celebrate} aria-label="하트 눌러 축하하기">
@@ -33,6 +33,6 @@ export default function Celebration({ photo }: { photo?: InvitationMedia | null 
     <p className={styles.help}>하트를 눌러 축하해 주세요</p>
     {offline && <p role="status">축하 횟수를 저장하지 못해 다시 연결되면 전송해요.</p>}
   </section>
-  <div className={styles.actions}><button type="button" onClick={copy}>링크 복사</button><KakaoShare onError={setNotice} /></div>
+  <div className={styles.actions}><KakaoShare onError={setNotice} /><button type="button" onClick={copy} aria-label="청첩장 링크 복사"><span className={`${styles.icon} ${styles.linkIcon}`} aria-hidden="true" /><span>링크 복사</span></button></div>
   <p className={styles.notice} role="status">{notice}</p></>;
 }

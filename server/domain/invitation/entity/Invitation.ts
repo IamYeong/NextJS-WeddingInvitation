@@ -9,9 +9,17 @@ export type InvitationSection = {
   id: string;
   component: string;
   media: MediaReference[];
+  displayMode?: "handwriting" | "text" | "gallery" | "thumbnail";
 };
 
 export type Invitation = {
   sections: InvitationSection[];
   updatedAt: string;
 };
+
+export function isValidDisplayMode(component: string, mode: unknown): boolean {
+  if (mode === undefined) return true;
+  if (typeof mode !== "string") return false;
+  return (["invitation", "letters"].includes(component) && ["handwriting", "text"].includes(mode)) ||
+    (component === "photo-book" && ["gallery", "thumbnail"].includes(mode));
+}

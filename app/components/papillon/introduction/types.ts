@@ -1,4 +1,5 @@
 export type Photo = { src: string; alt: string };
+export type LetterMode = "handwriting" | "text";
 
 export type Person = {
   name: string;
