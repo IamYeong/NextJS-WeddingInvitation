@@ -1,4 +1,0 @@
-.toggle { position: absolute; z-index: 1; top: 12px; right: 12px; display: flex; gap: 2px; padding: 2px; border: 1px solid #d6d6d2; border-radius: 4px; background: white; }
-.toggle button { min-height: 24px; padding: 4px 8px; border: 0; border-radius: 2px; background: transparent; color: #666; font: 400 11px/1.4 sans-serif; cursor: pointer; }
-.toggle button[aria-pressed='true'] { background: #000; color: white; }
-.toggle button:focus-visible { outline: 2px solid #555; outline-offset: 4px; }
