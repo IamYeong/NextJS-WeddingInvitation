@@ -37,6 +37,7 @@ test('guestbook keeps messages available when the login lookup fails', { timeout
       return route.fulfill({ status: 207, json: result });
     });
     await page.goto(origin, { waitUntil: 'load' });
+    await page.getByRole('button', { name: '불러온 내용 보기' }).click();
     await page.getByText('축하합니다', { exact: true }).waitFor();
     await page.getByRole('button', { name: '축하 메시지 남기기' }).click();
     assert.equal(await page.getByText('로그인 상태를 확인하지 못했어요. 새로고침 후 다시 시도해주세요.').isVisible(), true);

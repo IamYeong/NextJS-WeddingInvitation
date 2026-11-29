@@ -1,8 +1,7 @@
-import type { Letter } from "./types";
-import HandwritingToggle, { type LetterMode } from "./HandwritingToggle";
+import type { Letter, LetterMode } from "./types";
 import styles from "./Letters.module.css";
 
-type Props = { groom: Letter; bride: Letter; mode: LetterMode; onModeChange: (mode: LetterMode) => void };
+type Props = { groom: Letter; bride: Letter; mode: LetterMode };
 
 function FamilyLetter({ title, letter, mode }: { title: string; letter: Letter; mode: LetterMode }) {
   return <article className={styles.letter}>
@@ -14,9 +13,8 @@ function FamilyLetter({ title, letter, mode }: { title: string; letter: Letter; 
   </article>;
 }
 
-export default function Letters({ groom, bride, mode, onModeChange }: Props) {
+export default function Letters({ groom, bride, mode }: Props) {
   return <section className={styles.section} aria-labelledby="papillon-letters-title">
-    <HandwritingToggle mode={mode} onChange={onModeChange} />
     <h2 id="papillon-letters-title">Letters</h2>
     <FamilyLetter title="GROOM" letter={groom} mode={mode} />
     <FamilyLetter title="BRIDE" letter={bride} mode={mode} />

@@ -75,6 +75,7 @@ test('Papillon assets, interactions and isolated administrator workflow', { time
     });
     const page = await context.newPage();
     await page.goto(origin, { waitUntil: 'load' });
+    await page.getByRole('button', { name: '불러온 내용 보기' }).click();
     await page.waitForTimeout(500);
     for (const img of await page.locator('img[alt*="손글씨"]').all()) {
       await img.scrollIntoViewIfNeeded();
@@ -104,16 +105,12 @@ test('Papillon assets, interactions and isolated administrator workflow', { time
     await page.getByRole('button', { name: '축하 연락하기', exact: true }).click();
     assert.equal(await page.getByText('연락처를 준비하고 있습니다.').isVisible(), true);
     await page.keyboard.press('Escape');
-    await page.getByRole('button', { name: '텍스트', exact: true }).first().click();
-    await page.waitForFunction(() => [...document.querySelectorAll('button')].filter(e => e.textContent === '텍스트').every(e => e.getAttribute('aria-pressed') === 'true'));
-    assert.equal(await page.locator('img[alt*="손글씨"]').count(), 0);
-    await page.getByRole('button', { name: '손글씨', exact: true }).last().click();
+    assert.equal(await page.getByRole('button', { name: '텍스트', exact: true }).count(), 0);
+    assert.equal(await page.getByRole('button', { name: '손글씨', exact: true }).count(), 0);
     assert.equal(await page.locator('img[alt*="손글씨"]').count(), 3);
     assert.equal(await page.locator('[class*=Calendar_calendar]').evaluate(e => getComputedStyle(e).backgroundColor), 'rgb(53, 53, 53)');
-    await page.getByRole('button', { name: '썸네일', exact: true }).click();
-    await page.getByRole('button', { name: '사진 2 선택' }).click();
-    assert.equal(await page.getByRole('button', { name: '사진 2 선택' }).getAttribute('aria-pressed'), 'true');
-    await page.getByRole('button', { name: '사진 크게 보기', exact: true }).click();
+    assert.equal(await page.getByRole('button', { name: '썸네일', exact: true }).count(), 0);
+    await page.getByRole('button', { name: '웨딩 사진 1 크게 보기', exact: true }).click();
     assert.equal(await page.locator('dialog[open]').count(), 1);
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('dialog[open]').count(), 0);
@@ -140,6 +137,7 @@ test('Papillon assets, interactions and isolated administrator workflow', { time
     assert.ok(paintCount >= 150, `both 80-particle bursts should coexist, painted ${paintCount}`);
     assert.equal(await heart.innerText(), '2');
     await page.reload({ waitUntil: 'load' });
+    await page.getByRole('button', { name: '불러온 내용 보기' }).click();
     await page.waitForFunction(() => document.querySelector('[aria-label="하트 눌러 축하하기"]')?.textContent.trim() === '2');
     assert.equal(await heart.innerText(), '2');
 
@@ -151,12 +149,27 @@ test('Papillon assets, interactions and isolated administrator workflow', { time
     assert.equal(await page.evaluate(() => window.__sharedUrl), origin + '/');
     await page.getByRole('button', { name: '청첩장 링크 복사' }).click();
     assert.equal(await page.evaluate(() => window.__copiedAddress), origin + '/');
+    await context.addCookies([{ name: 'admin_session', value: sessionCookie(), url: origin }]);
+    await page.goto(`${origin}/admin`, { waitUntil: 'load' });
+    await page.getByRole('button', { name: '초대의 글과 프로필', exact: true }).click();
+    await page.getByLabel('표시 형식').selectOption('text');
+    await page.getByRole('button', { name: '가족의 편지', exact: true }).click();
+    await page.getByLabel('표시 형식').selectOption('text');
+    await page.getByRole('button', { name: '포토북', exact: true }).click();
+    await page.getByLabel('표시 형식').selectOption('thumbnail');
+    await page.getByRole('button', { name: '적용', exact: true }).click();
+    await page.getByText('청첩장에 적용했습니다.').waitFor();
+    await page.goto(origin, { waitUntil: 'load' });
+    await page.getByRole('button', { name: '불러온 내용 보기' }).click();
+    assert.equal(await page.locator('img[alt*="손글씨"]').count(), 0);
+    assert.equal(await page.getByRole('button', { name: '썸네일', exact: true }).count(), 0);
+    assert.equal(await page.getByRole('button', { name: '사진 2 선택' }).count(), 1);
     const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     await mobile.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
     const mobilePage = await mobile.newPage();
     await mobilePage.goto(origin, { waitUntil: 'load' });
+    await mobilePage.getByRole('button', { name: '불러온 내용 보기' }).click();
     await mobilePage.waitForTimeout(500);
-    await mobilePage.getByRole('button', { name: '썸네일', exact: true }).click();
     const main = mobilePage.locator('[class*=PhotoBook_mainPhoto]');
     await main.scrollIntoViewIfNeeded();
     const box = await main.boundingBox();
@@ -172,6 +185,7 @@ test('Papillon assets, interactions and isolated administrator workflow', { time
 
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.reload({ waitUntil: 'load' });
+    await page.getByRole('button', { name: '불러온 내용 보기' }).click();
     const book = page.locator('[class*=PhotoBook_book]');
     const bounds = await book.boundingBox();
     assert.ok(Math.abs(bounds.width - 430) < 1 && bounds.height < 1000, 'desktop content uses the card width');
