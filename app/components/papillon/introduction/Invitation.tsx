@@ -1,6 +1,5 @@
 import { useRef } from "react";
-import type { Person, Photo } from "./types";
-import HandwritingToggle, { type LetterMode } from "./HandwritingToggle";
+import type { Person, Photo, LetterMode } from "./types";
 import styles from "./Invitation.module.css";
 
 type Props = {
@@ -12,7 +11,6 @@ type Props = {
   venue: string;
   contactHref?: string;
   mode: LetterMode;
-  onModeChange: (mode: LetterMode) => void;
 };
 
 function Portrait({ label, person }: { label: string; person: Person }) {
@@ -23,10 +21,9 @@ function Portrait({ label, person }: { label: string; person: Person }) {
   </div>;
 }
 
-export default function Invitation({ groom, bride, message, handwrittenMessage, date, venue, contactHref, mode, onModeChange }: Props) {
+export default function Invitation({ groom, bride, message, handwrittenMessage, date, venue, contactHref, mode }: Props) {
   const contactDialog = useRef<HTMLDialogElement>(null);
   return <section className={styles.invitation} aria-labelledby="papillon-invitation-title">
-    <HandwritingToggle mode={mode} onChange={onModeChange} />
     <h2 id="papillon-invitation-title" className={styles.title}>Invitation</h2>
     {handwrittenMessage && mode === "handwriting"
       ? <img className={styles.handwriting} src={handwrittenMessage.src} alt={handwrittenMessage.alt} loading="lazy" />

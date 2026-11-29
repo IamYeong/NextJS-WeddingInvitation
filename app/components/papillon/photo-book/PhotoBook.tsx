@@ -7,13 +7,13 @@ import styles from "./PhotoBook.module.css";
 
 const PAGE_SIZE = 6;
 
-export default function PhotoBook({ media = [] }: { media?: InvitationMedia[] }) {
+export default function PhotoBook({ media = [], displayMode = "gallery" }: { media?: InvitationMedia[]; displayMode?: "gallery" | "thumbnail" }) {
   const photos = media.filter((item) => item.type === "image");
   const pages = Math.ceil(photos.length / PAGE_SIZE);
   const [page, setPage] = useState(0);
   const currentPage = Math.min(page, Math.max(0, pages - 1));
   const [selected, setSelected] = useState<number | null>(null);
-  const [thumbnails, setThumbnails] = useState(false);
+  const thumbnails = displayMode === "thumbnail";
   const [mainIndex, setMainIndex] = useState(0);
   const pointerStart = useRef<number | null>(null);
   const suppressClick = useRef(false);
@@ -34,10 +34,6 @@ export default function PhotoBook({ media = [] }: { media?: InvitationMedia[] })
     <section className={styles.book} aria-labelledby="photo-book-title">
       <h2 id="photo-book-title">PHOTO BOOK</h2>
       {photos.length > 0 ? <>
-        <div className={styles.modes} role="group" aria-label="포토북 형식">
-          <button type="button" aria-pressed={thumbnails} onClick={() => setThumbnails(true)}>썸네일</button>
-          <button type="button" aria-pressed={!thumbnails} onClick={() => setThumbnails(false)}>갤러리</button>
-        </div>
         {thumbnails ? <>
           <div className={styles.mainPhoto} onPointerDown={event => { pointerStart.current = event.clientX; suppressClick.current = false; }} onPointerUp={event => {
             if (pointerStart.current === null) return;
