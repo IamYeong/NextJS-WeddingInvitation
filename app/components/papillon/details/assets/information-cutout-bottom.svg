@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 78.72 30.72">
+  <!-- Local coordinates and vector shadow layers avoid mobile SVG filter rasterization. -->
+  <g fill="none" stroke="#000" transform="translate(0 -1)">
+    <path d="M1.26 30.3c0-15.4 17.04-27.89 38.06-27.89s38.06 12.49 38.06 27.89" stroke-width="1.8" stroke-opacity=".035"/>
+    <path d="M1.26 30.3c0-15.4 17.04-27.89 38.06-27.89s38.06 12.49 38.06 27.89" stroke-width="1.1" stroke-opacity=".075"/>
+    <path d="M1.26 30.3c0-15.4 17.04-27.89 38.06-27.89s38.06 12.49 38.06 27.89" stroke-width=".5" stroke-opacity=".13"/>
+  </g>
+  <path d="M1.26 30.3c0-15.4 17.04-27.89 38.06-27.89s38.06 12.49 38.06 27.89" fill="#fff"/>
+</svg>
