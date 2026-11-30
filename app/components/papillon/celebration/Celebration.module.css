@@ -13,6 +13,6 @@
 .actions button { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-width: 72px; min-height: 76px; padding: 0; border: 0; background: transparent; color: #666; cursor: pointer; font-size: 12px; font-weight: 600; line-height: 20px; }
 .icon { display: block; width: 40px; height: 40px; border-radius: 50%; background-color: #eee; background-position: center; background-repeat: no-repeat; }
 .linkIcon { background-image: url('../../../assets/papillon/share-link.svg'); background-size: 17.28px; }
-.kakaoIcon { background-image: url('../../../assets/papillon/share-kakao.svg'); background-size: 15.84px; }
+.shareIcon { width: 20px; height: 20px; margin: 10px; color: #666; }
 .notice { min-height: 1.5em; margin: 0; color: #666; text-align: center; font-size: 12px; }
 @media (prefers-reduced-motion: reduce) { .heart, .heart[data-phase="released"] { transition: none; animation: none; } }

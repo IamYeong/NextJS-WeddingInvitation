@@ -40,3 +40,16 @@ test("empty sheets and upstream failures are handled without fabricated accounts
   assert.deepEqual(await new FamilyAccountRepositoryImpl({ async getValues() { return []; } }).list(), []);
   await assert.rejects(new FamilyAccountRepositoryImpl({ async getValues() { throw new Error("unavailable"); } }).list(), /unavailable/);
 });
+
+test("optional database details add bank and telephone without changing existing rows", async () => {
+  const accounts = new FamilyAccountRepositoryImpl(
+    { async getValues() { return [[], [], [], [], ["신부", "0123"]]; } },
+    { async getValues(range) { assert.equal(range, "V1:X7"); return [["role", "bank_name", "phone"], ["bride", "예시은행", "010-1234-5678"]]; } },
+  );
+  assert.deepEqual(await accounts.list(), [{ role: "bride", name: "신부", accountNumber: "0123", bankName: "예시은행", phone: "010-1234-5678" }]);
+  const unrelated = new FamilyAccountRepositoryImpl(
+    { async getValues() { return [[], [], [], [], ["신부", "0123"]]; } },
+    { async getValues() { return [["unrelated", "columns"], ["bride", "wrong", "123"]]; } },
+  );
+  assert.deepEqual(await unrelated.list(), [{ role: "bride", name: "신부", accountNumber: "0123" }]);
+});

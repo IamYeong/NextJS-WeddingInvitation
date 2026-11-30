@@ -6,7 +6,7 @@ import styles from "./Guestbook.module.css";
 
 type Message = { id: string; authorNickname: string; content: string; createdAt: string };
 type Guest = { nickname: string; provider: string };
-const pageSize = 4;
+const pageSize = 5;
 
 export default function Guestbook() {
   const [messages, setMessages] = useState<Message[]>([]);

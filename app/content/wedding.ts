@@ -13,7 +13,7 @@ export const wedding = {
   overview: {
     heading: "WE ARE GETTING MARRIED", date,
     venue: `${venue} · ${floors}`,
-    message: "우리의 새로운 시작에 함께해 주세요.",
+    message: "좋은 날만이 아니라\n평범한 날도 함께하고 싶다는 마음으로\n결혼을 약속했어요.\n이제 앞으로의 일상을\n서로의 곁에서 천천히 만들어가려 합니다.\n저희의 새로운 시작에 함께해 주세요.",
   },
 } as const;
 

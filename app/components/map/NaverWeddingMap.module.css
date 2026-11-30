@@ -272,3 +272,6 @@
 .infoWindow span {
   color: #475569;
 }
+
+.mapOnly .frame { border: 0; border-radius: 0; }
+.mapOnly .canvas { min-height: 0; aspect-ratio: 1300 / 908; }

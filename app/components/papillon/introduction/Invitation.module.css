@@ -18,3 +18,7 @@
 .dialog h3 { margin: 0 0 20px; font-size: 16px; }
 .dialog p { font-size: 14px; }
 .dialog button { min-width: 100px; min-height: 44px; border: 0; background: #353535; color: white; cursor: pointer; }
+
+.contacts { list-style: none; margin: 0 0 20px; padding: 0; text-align: left; }
+.contacts li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #eee; font-size: 14px; }
+.contacts a { color: #333; text-decoration: underline; text-underline-offset: 3px; }

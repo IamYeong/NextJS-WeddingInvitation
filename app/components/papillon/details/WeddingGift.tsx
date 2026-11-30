@@ -28,7 +28,6 @@ export default function WeddingGift() {
   }
   return <section className={styles.section} aria-labelledby="papillon-gift-title" data-initial-status={status}>
     <h2 id="papillon-gift-title">Wedding Gift</h2>
-    <p className={styles.intro}>축복해 주시는 따뜻한 마음에 감사드립니다.</p>
     <div className={styles.groups} aria-busy={status === "loading"}>
       {status === "loading" && <p role="status">계좌 정보를 불러오고 있어요.</p>}
       {status === "error" && <p>계좌 정보를 불러오지 못했어요. <button onClick={() => { setStatus("loading"); setAttempt(value => value + 1); }}>다시 시도</button></p>}
@@ -38,7 +37,7 @@ export default function WeddingGift() {
         if (!members.length) return null;
         return <details key={group.title}><summary>{group.title}<span className={styles.chevron} aria-hidden="true" /></summary>
           {members.map(account => <article className={styles.member} key={account.role}>
-            <div><strong>{account.name}</strong><p>{account.accountNumber || "계좌 정보를 준비하고 있어요."}</p></div>
+            <div><strong>{account.name}</strong><p>{account.bankName && `${account.bankName} `}{account.accountNumber || "계좌 정보를 준비하고 있어요."}</p></div>
             {account.accountNumber && <button onClick={() => void copy(account)} aria-label={`${account.name} 계좌 복사`}>계좌 복사</button>}
           </article>)}
         </details>;
