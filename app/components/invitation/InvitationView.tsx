@@ -39,14 +39,7 @@ export default function InvitationView({ sections, couple, family, preview = fal
       "photo-book": <PhotoBook media={media} displayMode={section.displayMode === "thumbnail" ? "thumbnail" : "gallery"} />,
       location: <Location />,
       guestbook: preview ? <section><h2>Guest Book</h2><p>방명록 미리보기</p></section> : <Guestbook />,
-      information: <Information items={[
-        { title: "교통 안내", paragraphs: [["교통이 혼잡할 수 있으므로", "대중교통을 이용을 권장드립니다."]] },
-        { title: "대절버스 안내", paragraphs: [["당진 ↔ 서울"], [
-          { label: "탑승장소", value: "신평성결교회 앞" },
-          { label: "출발시간", value: "오전 10:00" },
-          { label: "차량번호", value: "12가 3456" },
-        ], ["탑승하실 분들은 신부측에 연락 부탁드립니다."]] },
-      ]} />,
+      information: <Information items={[{ title: "교통 안내", description: "교통과 주차에 관한 자세한 안내는 추후 전해드리겠습니다." }, { title: "대절버스 안내", description: "대절버스 이용 안내는 추후 전해드리겠습니다." }]} />,
       accounts: <WeddingGift />,
       celebration: <Celebration photo={media[0]} />,
       legacy: preview ? <section>기존 청첩장</section> : <WeddingHome couple={couple} />,

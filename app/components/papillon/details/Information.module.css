@@ -1,14 +1,11 @@
 .section { padding: 90px 0 45px; text-align: center; }
 .section h2 { margin: 0 0 9cqw; font: 700 15px/1.2 var(--papillon-display-font, Georgia, serif); letter-spacing: .1em; text-transform: uppercase; }
 .cards { position: relative; width: 84%; margin: auto; padding: 3cqw 0; background: #f8f8f8; }
-.cards::before, .cards::after { position: absolute; left: 50%; width: 15.744cqw; background-color: white; background-position: center; background-repeat: no-repeat; background-size: 100% 100%; content: ""; pointer-events: none; transform: translateX(-50%); }
-.cards::before { top: -1.186cqw; height: 6.096cqw; border-radius: 0 0 50% 50%; background-image: url("./assets/information-cutout-top.svg"); }
-.cards::after { bottom: -.504cqw; height: 6.144cqw; border-radius: 50% 50% 0 0; background-image: url("./assets/information-cutout-bottom.svg"); }
-.card { padding: 9cqw 5cqw; font: 400 14px/1.9 "Pretendard Variable", sans-serif; color: #101010; }
+.cards::before, .cards::after { position: absolute; left: 50%; width: 15.744cqw; height: 6.1cqw; background: white; content: ""; pointer-events: none; transform: translateX(-50%); }
+.cards::before { top: -1.186cqw; border-radius: 0 0 50% 50%; }
+.cards::after { bottom: -.504cqw; border-radius: 50% 50% 0 0; }
+.card { padding: 9cqw 5cqw; font-size: 14px; line-height: 1.9; }
 .card + .card { position: relative; }
-.card + .card::before { position: absolute; top: 0; left: 4cqw; right: 4cqw; height: 1.162cqw; border-top: 1px dashed #d5d5d5; background: url("./assets/information-divider.png") center / 100% 100% no-repeat; content: ""; }
-.card h3 { margin: 0 0 3cqw; font-size: 14px; font-weight: 600; line-height: 1.8; }
-.description { font: inherit; }
-.line { font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; font-weight: 400; line-height: 1.8; word-break: keep-all; overflow-wrap: break-word; }
-.line strong { font-weight: 600; }
-.paragraphBreak { display: block; height: .5lh; }
+.card + .card::before { position: absolute; top: 0; left: 4cqw; right: 4cqw; border-top: 1px dashed #d5d5d5; content: ""; }
+.card h3 { margin: 0 0 3cqw; font-size: 14px; line-height: 1.8; }
+.card p { margin: 0; white-space: pre-line; word-break: keep-all; }
