@@ -244,6 +244,29 @@ test('Papillon assets, interactions and isolated administrator workflow', { time
     assert.equal(video.type, 'video');
     assert.equal(video.url, 'https://images.example.test/video.mp4');
 
+    // A selected Drive video must play in the editor before it has been published.
+    const fixtureVideo = await readFile(join('tests/fixtures/loop.mp4'));
+    await context.route('**/api/admin/media/drive-video/video', route => route.fulfill({ status: 200, contentType: 'video/mp4', body: fixtureVideo }));
+    await context.route('**/api/admin/media', route => route.fulfill({ json: { items: [{ id: 'drive-video', name: 'Drive 영상 테스트', url: '/api/admin/media/drive-video/thumbnail', alt: 'Drive 영상 테스트', type: 'video', thumbnailUrl: null }], nextCursor: null } }));
+    await page.getByRole('button', { name: '표지', exact: true }).click();
+    await page.getByRole('button', { name: '표지 사진 교체', exact: true }).click();
+    await page.getByRole('button', { name: /Drive 영상 테스트/ }).click();
+    const previewVideo = page.locator('[class*=admin_singlePreview] video[aria-label="Drive 영상 테스트"]');
+    await previewVideo.waitFor();
+    assert.equal(await previewVideo.getAttribute('src'), '/api/admin/media/drive-video/video');
+    assert.equal(await page.locator('[class*=admin_chosenImage] video').count(), 1);
+    await page.waitForFunction(() => { const video = document.querySelector('[class*=admin_singlePreview] video[aria-label="Drive 영상 테스트"]'); return video && video.currentTime > .1 && !video.paused && video.loop && video.muted && !video.controls; }, null, { timeout: 3000 });
+    let sentDriveVideo = false;
+    await context.route('**/api/admin/layout/publish', async route => {
+      const body = route.request().postDataJSON();
+      const selected = body.sections.find(section => section.component === 'cover').media[0];
+      sentDriveVideo = selected.id === 'drive-video' && selected.type === 'video';
+      selected.url = '/api/media/drive/drive-video';
+      await route.fulfill({ json: body });
+    });
+    await page.getByRole('button', { name: '적용', exact: true }).click();
+    await page.getByText('청첩장에 적용했습니다.').waitFor();
+    assert.equal(sentDriveVideo, true);
     await context.close();
   } finally {
     if (browser) await browser.close();

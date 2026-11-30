@@ -16,3 +16,12 @@ test('only images selected in the published invitation have a public route', () 
   assert.equal(isDriveImageSelected([{ media: [{ id: 'image_1', type: 'image', url: '/unrelated' }] }], 'image_1'), false);
   assert.equal(isDriveImageSelected([], 'image_1'), false);
 });
+
+test('Drive videos must be supported files in the configured folder and already published', async () => {
+  const { validateDriveVideo, isDriveVideoSelected, driveImageUrl } = await import('../server/domain/media-publishing/entity/driveImage.ts');
+  const video = { id: 'video_1', mimeType: 'video/mp4', size: 1024, parents: ['folder_1'], trashed: false };
+  assert.doesNotThrow(() => validateDriveVideo('video_1', 'folder_1', video));
+  for (const changed of [{ ...video, parents: ['other'] }, { ...video, mimeType: 'video/x-msvideo' }, { ...video, size: 101 * 1024 * 1024 }, { ...video, trashed: true }]) assert.throws(() => validateDriveVideo('video_1', 'folder_1', changed));
+  assert.equal(isDriveVideoSelected([{ media: [{ id: 'video_1', type: 'video', url: driveImageUrl('video_1') }] }], 'video_1'), true);
+  assert.equal(isDriveVideoSelected([{ media: [{ id: 'video_1', type: 'image', url: driveImageUrl('video_1') }] }], 'video_1'), false);
+});

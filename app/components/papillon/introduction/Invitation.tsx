@@ -1,3 +1,4 @@
+import VisualMedia from "../media/VisualMedia";
 import { useRef } from "react";
 import type { Person, Photo, LetterMode } from "./types";
 import styles from "./Invitation.module.css";
@@ -16,7 +17,7 @@ type Props = {
 function Portrait({ label, person }: { label: string; person: Person }) {
   return <div className={styles.person}>
     <span className={styles.label}>{label}</span>
-    {person.photo && <img src={person.photo.src} alt={person.photo.alt} className={styles.portrait} loading="lazy" />}
+    {person.photo && <VisualMedia {...person.photo} className={styles.portrait} />}
     <span>{person.name}</span>
   </div>;
 }
@@ -26,7 +27,7 @@ export default function Invitation({ groom, bride, message, handwrittenMessage, 
   return <section className={styles.invitation} aria-labelledby="papillon-invitation-title">
     <h2 id="papillon-invitation-title" className={styles.title}>Invitation</h2>
     {handwrittenMessage && mode === "handwriting"
-      ? <img className={styles.handwriting} src={handwrittenMessage.src} alt={handwrittenMessage.alt} loading="lazy" />
+      ? <VisualMedia {...handwrittenMessage} className={styles.handwriting} />
       : <p className={styles.message}>{message}</p>}
     <div className={styles.portraits}>
       <Portrait label="Groom" person={groom} />
