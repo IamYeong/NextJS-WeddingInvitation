@@ -6,6 +6,7 @@ import Cover from "@/app/components/papillon/introduction/Cover";
 import Invitation from "@/app/components/papillon/introduction/Invitation";
 import Letters from "@/app/components/papillon/introduction/Letters";
 import Calendar from "@/app/components/papillon/introduction/Calendar";
+import { videoPreviewSource } from "@/app/components/papillon/media/previewSource";
 import WeddingMedia from "@/app/components/papillon/media/WeddingMedia";
 import PhotoBook from "@/app/components/papillon/photo-book/PhotoBook";
 import Celebration from "@/app/components/papillon/celebration/Celebration";
@@ -27,8 +28,8 @@ export default function InvitationView({ sections, couple, family, preview = fal
   const groom = { name: couple.groom.fullName || "신랑", familyDescription: groomParents ? `${groomParents}의 아들` : undefined };
   const bride = { name: couple.bride.fullName || "신부", familyDescription: brideParents ? `${brideParents}의 딸` : undefined };
   const page = <div className={styles.page}>{!preview && <BackgroundMusic />}{sections.map(section => {
-    const media = section.media.map(item => ({ id: item.id, src: item.url, alt: item.alt, type: item.type }));
-    const photo = (index: number) => media[index] ? { src: media[index].src, alt: media[index].alt } : undefined;
+    const media = section.media.map(item => ({ id: item.id, src: preview ? videoPreviewSource(item) : item.url, alt: item.alt, type: item.type }));
+    const photo = (index: number) => media[index] ? { src: media[index].src, alt: media[index].alt, type: media[index].type } : undefined;
     const nodes: Record<string, React.ReactNode> = {
       cover: <Cover groom={groom} bride={bride} photo={photo(0)} date={wedding.date} venue={wedding.venue} />,
       invitation: <Invitation groom={{ ...groom, photo: photo(0) }} bride={{ ...bride, photo: photo(1) }} message={wedding.overview.message} handwrittenMessage={photo(2)} mode={section.displayMode === "text" ? "text" : "handwriting"} date={wedding.date} venue={wedding.venue} />,

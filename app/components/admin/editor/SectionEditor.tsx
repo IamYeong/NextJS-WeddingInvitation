@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { sectionCatalog } from "../../invitation/catalog";
 import type { EditorMedia, EditorSection } from "./types";
+import { videoPreviewSource } from "@/app/components/papillon/media/previewSource";
 import MediaPicker from "./MediaPicker";
 import MediaUrlInput from "./MediaUrlInput";
 import styles from "./admin.module.css";
@@ -49,7 +50,7 @@ export default function SectionEditor({ section, onChange, onRemove }: {
         const label = names?.[index] ?? item?.alt ?? `사진 ${index + 1}`;
         return <div className={styles.chosenSlot} key={`${item?.id ?? "empty"}-${index}`}>
           <button className={styles.chosenImage} type="button" disabled={index > section.media.length} onClick={() => { setReplacing(index); setPicking(true); }} aria-label={`${label} ${item ? "교체" : "선택"}`}>
-            {item?.type === "video" ? <span>영상</span> : item ? <img src={item.url} alt="" loading="lazy" /> : <span>사진 선택</span>}
+            {item?.type === "video" ? <video key={item.id} src={videoPreviewSource(item)} onLoadedData={event => { void event.currentTarget.play().catch(() => {}); }} autoPlay muted loop playsInline preload="metadata" aria-hidden="true" /> : item ? <img src={item.url} alt="" loading="lazy" /> : <span>사진 선택</span>}
           </button>
           <span className={styles.slotLabel}>{label}</span>
           {!names && <div className={styles.mediaControls}><button type="button" onClick={() => move(index, -1)} disabled={index === 0} aria-label={`${label} 앞쪽으로 이동`}>↑</button>
@@ -59,7 +60,7 @@ export default function SectionEditor({ section, onChange, onRemove }: {
       {names && section.media.length < names.length - 1 && <p className={styles.hint}>비어 있는 자리는 앞에서부터 선택해 주세요.</p>}
       {replacing !== null && <MediaUrlInput key={`replace-${section.id}-${replacing}`} accepts={definition.accept} selected={section.media} max={definition.maxMedia} onChange={update} replaceIndex={replacing} onCancel={() => { setReplacing(null); setPicking(false); }} />}
       {!names && replacing === null && <MediaUrlInput key={`url-${section.id}`} accepts={definition.accept} selected={section.media} max={definition.maxMedia} onChange={update} />}
-      <p className={styles.hint}>Drive 사진은 적용한 뒤 청첩장에 표시됩니다. 영상은 공개 URL을 사용해 주세요.</p>
+      <p className={styles.hint}>Drive 사진과 영상은 적용한 뒤 청첩장에 표시됩니다. 영상은 음소거 상태로 자동 반복됩니다.</p>
       {!names && replacing === null && <button className={styles.secondary} type="button" onClick={() => setPicking(!picking)}>Drive 사진·영상 추가</button>}
       {picking && <MediaPicker key={`${section.id}-${replacing ?? "add"}`} accepts={definition.accept} selected={section.media} max={definition.maxMedia} onChange={update} replaceIndex={replacing ?? undefined} onClose={() => { setPicking(false); setReplacing(null); }} />}
     </> : <p className={styles.hint}>이 섹션은 별도 사진 선택이 필요하지 않습니다.</p>}

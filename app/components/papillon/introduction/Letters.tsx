@@ -1,3 +1,4 @@
+import VisualMedia from "../media/VisualMedia";
 import type { Letter, LetterMode } from "./types";
 import styles from "./Letters.module.css";
 
@@ -7,7 +8,7 @@ function FamilyLetter({ title, letter, mode }: { title: string; letter: Letter; 
   return <article className={styles.letter}>
     <h3>{title}</h3>
     {letter.image && mode === "handwriting"
-      ? <img src={letter.image.src} alt={letter.image.alt} loading="lazy" />
+      ? <VisualMedia {...letter.image} />
       : letter.message && <p className={styles.message}>{letter.message}</p>}
     {letter.sender && <p className={styles.sender}><span>From.</span> {letter.sender}</p>}
   </article>;

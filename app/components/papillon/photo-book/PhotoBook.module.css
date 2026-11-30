@@ -10,14 +10,14 @@
 .photo { display: block; width: min(100%, 28.5cqw); aspect-ratio: 3/4; border: 0; padding: 0; background: #f5f5f5; cursor: zoom-in; }
 .grid .slot:nth-child(3n + 2) .photo { width: min(100%, 50.6667cqw); aspect-ratio: 4/3; }
 .grid .slot:nth-child(3) .photo { width: 76%; aspect-ratio: 1; }
-.photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.photo img, .photo video { display: block; width: 100%; height: 100%; object-fit: cover; }
 .thumbnails { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 0 8%; }
 .thumbnails .photo { width: 100%; aspect-ratio: 1; }
 .empty { color: #888; font-size: 14px; }
 .dialog { border: 0; padding: 0; width: 100%; max-width: none; height: 100%; max-height: none; background: #111; color: white; }
 .dialog::backdrop { background: #000d; }
 .viewer { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; flex-direction: column; }
-.viewer > img { max-width: 100%; max-height: calc(100% - 120px); object-fit: contain; }
+.viewer > img, .viewer > video { max-width: 100%; max-height: calc(100% - 120px); object-fit: contain; }
 .close { position: absolute; top: max(12px, env(safe-area-inset-top)); right: 16px; background: none; border: 0; color: white; font-size: 34px; cursor: pointer; min-width: 44px; min-height: 44px; }
 .viewerNav { display: flex; align-items: center; justify-content: center; gap: 18px; padding: 12px; font: 14px Georgia, serif; }
 
@@ -26,8 +26,8 @@
 .modes button[aria-pressed='true'] { color: white; background: #000; }
 .mainPhoto { width: 100%; height: 460px; touch-action: pan-y; }
 .mainPhoto button { width: 100%; height: 100%; padding: 0; border: 0; background: transparent; cursor: zoom-in; }
-.mainPhoto img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.mainPhoto img, .mainPhoto video { display: block; width: 100%; height: 100%; object-fit: contain; }
 .strip { display: flex; gap: 8px; overflow-x: auto; margin: 30px 0 20px; padding: 0 16px 20px; }
 .strip button { flex: 0 0 60px; height: 60px; padding: 0; border: 0; border-radius: 8px; overflow: hidden; opacity: .5; background: transparent; }
 .strip button[aria-pressed='true'] { opacity: 1; }
-.strip img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.strip img, .strip video { display: block; width: 100%; height: 100%; object-fit: cover; }

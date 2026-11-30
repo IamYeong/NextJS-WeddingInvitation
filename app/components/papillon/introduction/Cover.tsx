@@ -1,5 +1,7 @@
 "use client";
 
+import VisualMedia from "../media/VisualMedia";
+
 import { useEffect, useRef } from "react";
 import type { Person, Photo } from "./types";
 import styles from "./Cover.module.css";
@@ -29,7 +31,7 @@ export default function Cover({ groom, bride, photo, date, venue }: Props) {
       <span className={styles.and} aria-label="and" />
       <span>{bride.englishName || bride.name}</span>
     </div>
-    {photo && <div className={styles.photoFrame}><img className={styles.photo} src={photo.src} alt={photo.alt} fetchPriority="high" /></div>}
+    {photo && <div className={styles.photoFrame}><VisualMedia className={styles.photo} {...photo} fetchPriority="high" /></div>}
     <div className={styles.details}><p>{date}</p><p>{venue}</p></div>
     <div ref={envelope} className={styles.envelopeViewport} aria-hidden="true"><div className={styles.envelope} /></div>
   </section>;

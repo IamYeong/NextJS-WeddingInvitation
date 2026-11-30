@@ -6,7 +6,7 @@ import { sectionCatalog } from "@/server/domain/invitation/entity/catalog";
 import { isPublicMediaUrl } from "@/server/domain/invitation/entity/publicMediaUrl";
 import type { InvitationSection } from "@/server/domain/invitation/entity/Invitation";
 import { isValidDisplayMode } from "@/server/domain/invitation/entity/Invitation";
-import { checkDriveImage } from "@/server/data/driveImageComposition";
+import { checkDriveImage, checkDriveVideo } from "@/server/data/driveImageComposition";
 import { driveImageUrl } from "@/server/domain/media-publishing/entity/driveImage";
 
 export async function publishLayout(request: Request) {
@@ -35,14 +35,13 @@ export async function publishLayout(request: Request) {
     for (const section of sections) {
       for (const media of section.media) {
         if (!/^[a-zA-Z0-9_-]+$/.test(media.id) || media.url !== `/api/admin/media/${media.id}/thumbnail`) continue;
-        if (media.type !== "image") return Response.json({ message: "Drive 영상은 아직 게시할 수 없습니다. 공개 영상 URL을 사용해 주세요." }, { status: 400 });
-        try { await checkDriveImage(media.id); }
+        try { await (media.type === "video" ? checkDriveVideo(media.id) : checkDriveImage(media.id)); }
         catch (error) { return Response.json({ message: error instanceof Error ? error.message : "Drive 사진을 확인하지 못했습니다." }, { status: 400 }); }
         validatedDriveIds.add(media.id);
         media.url = driveImageUrl(media.id);
       }
     }
-    if (sections.some(section => section.media.some(media => !existingUrls.has(media.url) && !bundled.test(media.url) && !(media.id.startsWith("public-url:") && isPublicMediaUrl(media.url)) && !(media.type === "image" && validatedDriveIds.has(media.id) && media.url === driveImageUrl(media.id))))) {
+    if (sections.some(section => section.media.some(media => !existingUrls.has(media.url) && !bundled.test(media.url) && !(media.id.startsWith("public-url:") && isPublicMediaUrl(media.url)) && !(validatedDriveIds.has(media.id) && media.url === driveImageUrl(media.id))))) {
       return Response.json({ message: "Drive 미디어의 공개 저장소 연결이 완료되지 않았습니다." }, { status: 503 });
     }
     const result = await createPublishInvitation(repository)(sections);
