@@ -17,7 +17,7 @@ export default function MediaUrlInput({ accepts, selected, max, onChange, replac
     if (replaceIndex === undefined && max !== 1 && selected.length >= max) { setError("이 섹션의 미디어 개수를 초과했습니다."); return; }
     const item: EditorMedia = { id: `public-url:${crypto.randomUUID()}`, url: url.trim(), alt: alt.trim() || (type === "image" ? "웨딩 사진" : "웨딩 영상"), type };
     if (replaceIndex !== undefined) {
-      onChange(selected.map((media, index) => index === replaceIndex ? item : media));
+      onChange(replaceIndex === selected.length ? [...selected, item] : selected.map((media, index) => index === replaceIndex ? item : media));
       onCancel?.();
     } else {
       onChange(max === 1 ? [item] : [...selected, item]);
@@ -30,6 +30,6 @@ export default function MediaUrlInput({ accepts, selected, max, onChange, replac
     <label>설명<input value={alt} onChange={event => setAlt(event.target.value)} /></label>
     {accepts.length > 1 && <label>종류<select value={type} onChange={event => setType(event.target.value as MediaType)}><option value="image">사진</option><option value="video">영상</option></select></label>}
     <p>하객이 로그인 없이 볼 수 있는 직접 연결 주소를 입력해 주세요.</p>
-    <button type="submit">{original ? "URL 교체" : "URL 추가"}</button>{original && <button type="button" onClick={onCancel}>교체 취소</button>}{error && <p role="alert">{error}</p>}
+    <button type="submit">{replaceIndex !== undefined ? "URL 적용" : "URL 추가"}</button>{replaceIndex !== undefined && <button type="button" onClick={onCancel}>취소</button>}{error && <p role="alert">{error}</p>}
   </form>;
 }

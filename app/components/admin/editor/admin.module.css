@@ -20,9 +20,13 @@
 .add { display: grid; gap: 8px; color: #555; font-size: 13px; }
 .add select { padding: 12px; border: 1px solid #ccc; background: #fff; }
 .textButton { border: 0; background: transparent; text-decoration: underline; color: #666; cursor: pointer; }
-.chosen { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; margin: 20px 0; }
-.chosen > div { position: relative; aspect-ratio: 1; background: #ddd; display: grid; place-items: center; }
-.chosen img { width: 100%; height: 100%; object-fit: cover; }
+.chosen { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; margin: 20px 0; }
+.chosenSlot { position: relative; min-width: 0; }
+.chosenImage { display: grid; place-items: center; width: 100%; aspect-ratio: 1; overflow: hidden; padding: 0; border: 1px solid #ddd; background: #eee; cursor: pointer; }
+.chosenImage:focus-visible { outline: 3px solid #333; outline-offset: 2px; }
+.chosenImage:disabled { cursor: not-allowed; opacity: .5; }
+.chosenImage img { width: 100%; height: 100%; object-fit: cover; }
+.slotLabel { display: block; margin-top: 6px; color: #444; font-size: 12px; overflow-wrap: anywhere; }
 .mediaControls { position: absolute; top: 0; right: 0; display: flex; }
 .mediaControls button { border: 0; background: #222; color: white; width: 28px; height: 28px; cursor: pointer; }
 .mediaControls button:disabled { color: #777; cursor: default; }
