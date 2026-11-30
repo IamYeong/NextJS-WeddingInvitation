@@ -7,6 +7,12 @@ import styles from "./Location.module.css";
 
 const { venue } = naverWeddingMapStrings;
 const query = encodeURIComponent(venue.name);
+const buses = [
+  { label: "일반버스", routes: "30, 31, 100, 331" },
+  { label: "간선버스", routes: "302, 303, 320, 333, 350, 360, 343, 345, 422, N13, N37" },
+  { label: "지선버스", routes: "3322, 3420" },
+  { label: "직행버스", routes: "1009, 1112, 1117, 1650, 500-1, 500-1A, 3302, 4305, G2100, G6009" },
+];
 const links = [
   { label: "네이버 지도", href: `https://map.naver.com/p/search/${query}` },
   { label: "카카오맵", href: `https://map.kakao.com/link/to/${query},${venue.lat},${venue.lng}` },
@@ -26,6 +32,15 @@ export default function Location() {
     <p className={styles.notice} role="status">{notice}</p>
     <div className={styles.map}><NaverWeddingMap mapOnly /></div>
     <nav className={styles.navigation} aria-label="지도에서 길찾기">{links.map(link => <a key={link.label} href={link.href} target="_blank" rel="noreferrer">{link.label}</a>)}</nav>
-    <div className={styles.directions}><h3>지하철</h3><p>{venue.nearby}</p><h3>주소</h3><p>{venue.roadAddress}</p></div>
+    <div className={styles.directions}>
+      <h3>지하철</h3><p>{venue.nearby}</p>
+      <section className={styles.bus} aria-labelledby="location-bus-title">
+        <h3 id="location-bus-title">버스</h3>
+        <div className={styles.busList}>{buses.map(bus => <div className={styles.busRow} key={bus.label}>
+          <strong>{bus.label}</strong><span>{bus.routes}</span>
+        </div>)}</div>
+      </section>
+      <h3>주소</h3><p>{venue.roadAddress}</p>
+    </div>
   </section>;
 }

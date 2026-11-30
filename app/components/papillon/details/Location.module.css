@@ -7,6 +7,12 @@
 .map { width: 84%; margin: auto; }
 .navigation { display: flex; justify-content: center; flex-wrap: wrap; gap: 18px; width: 84%; margin: 18px auto 0; font-size: 13px; }
 .navigation a { color: inherit; text-underline-offset: 3px; }
-.directions { margin: 35px 8% 0; font-size: 13px; line-height: 1.8; }
+.directions { margin: 35px 6% 0; font-size: 13px; line-height: 1.8; }
 .directions h3 { margin: 24px 0 4px; font-size: 14px; }
 .directions p { margin: 4px 0; }
+
+.bus { display: flow-root; margin-top: 20px; color: #101010; font: 400 14px/27px Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; word-break: keep-all; }
+.directions .bus h3 { margin: 0; font: 600 14px/27px "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; }
+.busList { width: 84%; margin: 0 auto; text-align: left; font-size: 13px; line-height: 1.65; }
+.busRow { display: grid; grid-template-columns: 48px minmax(0, 1fr); column-gap: 8px; align-items: baseline; margin-bottom: 7px; }
+.busRow strong { color: #888; font-size: 11px; font-weight: 500; white-space: nowrap; }
