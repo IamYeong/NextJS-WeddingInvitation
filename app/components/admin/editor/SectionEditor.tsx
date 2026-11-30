@@ -7,6 +7,11 @@ import MediaPicker from "./MediaPicker";
 import MediaUrlInput from "./MediaUrlInput";
 import styles from "./admin.module.css";
 
+const slotNames: Record<string, string[]> = {
+  cover: ["표지 사진"], invitation: ["신랑 사진", "신부 사진", "손글씨 초대글"],
+  letters: ["신랑 가족 편지", "신부 가족 편지"], media: ["웨딩 사진 또는 영상"], celebration: ["마지막 사진"],
+};
+
 export default function SectionEditor({ section, onChange, onRemove }: {
   section: EditorSection | undefined;
   onChange: (section: EditorSection) => void;
@@ -16,6 +21,8 @@ export default function SectionEditor({ section, onChange, onRemove }: {
   const [replacing, setReplacing] = useState<number | null>(null);
   if (!section) return <section className={styles.detail}><p>목록에서 편집할 섹션을 선택해 주세요.</p></section>;
   const definition = sectionCatalog[section.component];
+  const names = slotNames[section.component];
+  const items = names ? Array.from({ length: names.length }, (_, index) => section.media[index]) : section.media;
   function update(media: EditorMedia[]) {
     setReplacing(null);
     if (section) onChange({ ...section, media });
@@ -37,18 +44,24 @@ export default function SectionEditor({ section, onChange, onRemove }: {
       </select>
     </label>}
     {definition?.maxMedia ? <>
-      <p className={styles.hint}>사진과 영상은 전체 미리보기에서 확인한 뒤 적용됩니다. {section.component === "invitation" && "순서: 신랑 사진, 신부 사진, 손글씨 초대글."}{section.component === "letters" && "순서: 신랑 가족 편지, 신부 가족 편지."}</p>
-      <div className={styles.chosen}>{section.media.map((item, index) => <div key={item.id}>
-        {item.type === "video" ? <span>영상</span> : <img src={item.url} alt={item.alt} loading="lazy" />}
-        <div className={styles.mediaControls}><button type="button" onClick={() => move(index, -1)} disabled={index === 0} aria-label={`${item.alt || `미디어 ${index + 1}`} 앞쪽으로 이동`}>↑</button>
-        <button type="button" onClick={() => move(index, 1)} disabled={index === section.media.length - 1} aria-label={`${item.alt || `미디어 ${index + 1}`} 뒤쪽으로 이동`}>↓</button>
-        <button type="button" onClick={() => setReplacing(index)} title="URL 교체" aria-label={`${item.alt || `미디어 ${index + 1}`} URL 교체`}>✎</button>
-        <button type="button" onClick={() => { setReplacing(null); update(section.media.filter((_, i) => i !== index)); }} aria-label={`${item.alt || `미디어 ${index + 1}`} 제거`}>×</button></div>
-      </div>)}</div>
-      {replacing !== null ? <MediaUrlInput key={`replace-${section.id}-${replacing}`} accepts={definition.accept} selected={section.media} max={definition.maxMedia} onChange={update} replaceIndex={replacing} onCancel={() => setReplacing(null)} /> : <MediaUrlInput key={`url-${section.id}`} accepts={definition.accept} selected={section.media} max={definition.maxMedia} onChange={update} />}
+      <p className={styles.hint}>사진을 누르면 해당 사진을 바꿀 수 있습니다. 선택 후 적용을 눌러 주세요.</p>
+      <div className={styles.chosen}>{items.map((item, index) => {
+        const label = names?.[index] ?? item?.alt ?? `사진 ${index + 1}`;
+        return <div className={styles.chosenSlot} key={`${item?.id ?? "empty"}-${index}`}>
+          <button className={styles.chosenImage} type="button" disabled={index > section.media.length} onClick={() => { setReplacing(index); setPicking(true); }} aria-label={`${label} ${item ? "교체" : "선택"}`}>
+            {item?.type === "video" ? <span>영상</span> : item ? <img src={item.url} alt="" loading="lazy" /> : <span>사진 선택</span>}
+          </button>
+          <span className={styles.slotLabel}>{label}</span>
+          {!names && <div className={styles.mediaControls}><button type="button" onClick={() => move(index, -1)} disabled={index === 0} aria-label={`${label} 앞쪽으로 이동`}>↑</button>
+            <button type="button" onClick={() => move(index, 1)} disabled={index === section.media.length - 1} aria-label={`${label} 뒤쪽으로 이동`}>↓</button></div>}
+        </div>;
+      })}</div>
+      {names && section.media.length < names.length - 1 && <p className={styles.hint}>비어 있는 자리는 앞에서부터 선택해 주세요.</p>}
+      {replacing !== null && <MediaUrlInput key={`replace-${section.id}-${replacing}`} accepts={definition.accept} selected={section.media} max={definition.maxMedia} onChange={update} replaceIndex={replacing} onCancel={() => { setReplacing(null); setPicking(false); }} />}
+      {!names && replacing === null && <MediaUrlInput key={`url-${section.id}`} accepts={definition.accept} selected={section.media} max={definition.maxMedia} onChange={update} />}
       <p className={styles.hint}>Drive 사진은 적용한 뒤 청첩장에 표시됩니다. 영상은 공개 URL을 사용해 주세요.</p>
-      <button className={styles.secondary} type="button" onClick={() => setPicking(!picking)}>Drive 사진·영상 찾기</button>
-      {picking && <MediaPicker key={section.id} accepts={definition.accept} selected={section.media} max={definition.maxMedia} onChange={update} onClose={() => setPicking(false)} />}
+      {!names && replacing === null && <button className={styles.secondary} type="button" onClick={() => setPicking(!picking)}>Drive 사진·영상 추가</button>}
+      {picking && <MediaPicker key={`${section.id}-${replacing ?? "add"}`} accepts={definition.accept} selected={section.media} max={definition.maxMedia} onChange={update} replaceIndex={replacing ?? undefined} onClose={() => { setPicking(false); setReplacing(null); }} />}
     </> : <p className={styles.hint}>이 섹션은 별도 사진 선택이 필요하지 않습니다.</p>}
   </section>;
 }
