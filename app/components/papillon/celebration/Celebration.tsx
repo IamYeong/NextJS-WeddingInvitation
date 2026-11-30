@@ -5,7 +5,6 @@ import VisualMedia from "../media/VisualMedia";
 import type { InvitationMedia } from "../media/types";
 import { burst, resetConfetti } from "./confetti";
 import { useCelebrationCount } from "./useCelebrationCount";
-import KakaoShare from "./KakaoShare";
 import styles from "./Celebration.module.css";
 
 export default function Celebration({ photo }: { photo?: InvitationMedia | null }) {
@@ -24,6 +23,15 @@ export default function Celebration({ photo }: { photo?: InvitationMedia | null 
     try { await navigator.clipboard.writeText(window.location.href); setNotice("청첩장 링크를 복사했어요."); }
     catch { setNotice("링크를 복사하지 못했어요."); }
   }
+  async function share() {
+    const url = window.location.href;
+    if (navigator.share) {
+      try { await navigator.share({ title: document.title, url }); setNotice(""); }
+      catch (error) { if (!(error instanceof Error && error.name === "AbortError")) setNotice("공유하지 못했어요. 링크 복사를 이용해 주세요."); }
+      return;
+    }
+    await copy();
+  }
   return <><section className={styles.closing} aria-labelledby="celebration-title" data-initial-status={initialStatus}>
     <h2 id="celebration-title">CELEBRATE!</h2>
     {photo && <div className={styles.photo}><VisualMedia {...photo} /></div>}
@@ -34,6 +42,6 @@ export default function Celebration({ photo }: { photo?: InvitationMedia | null 
     <p className={styles.help}>하트를 눌러 축하해 주세요</p>
     {offline && <p role="status">축하 횟수를 저장하지 못해 다시 연결되면 전송해요.</p>}
   </section>
-  <div className={styles.actions}><KakaoShare onError={setNotice} /><button type="button" onClick={copy} aria-label="청첩장 링크 복사"><span className={`${styles.icon} ${styles.linkIcon}`} aria-hidden="true" /><span>링크 복사</span></button></div>
+  <div className={styles.actions}><button type="button" onClick={copy} aria-label="청첩장 링크 복사"><span className={`${styles.icon} ${styles.linkIcon}`} aria-hidden="true" /><span>링크 복사</span></button><button type="button" onClick={share} aria-label="청첩장 공유하기"><span className={styles.icon} aria-hidden="true"><svg className={styles.shareIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M12 15V3m-4 4 4-4 4 4M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" /></svg></span><span>공유하기</span></button></div>
   <p className={styles.notice} role="status">{notice}</p></>;
 }

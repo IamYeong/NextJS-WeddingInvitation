@@ -59,10 +59,10 @@ test('Papillon assets, interactions and isolated administrator workflow', { time
       const url = new URL(route.request().url());
       return url.origin === origin ? route.continue() : route.abort();
     });
-    await context.route('**/api/family-accounts', route => route.fulfill({ json: { accounts: [{ role: 'groom', name: '테스트', accountNumber: '000-000' }] } }));
+    await context.route('**/api/family-accounts', route => route.fulfill({ json: { accounts: [{ role: 'groom', name: '테스트', accountNumber: '000-000', bankName: '예시은행', phone: '010-1234-5678' }] } }));
     await context.route('**/api/trpc/**', route => {
       const names = new URL(route.request().url()).pathname.split('/api/trpc/')[1].split(',');
-      const result = names.map(name => ({ result: { data: name.endsWith('.list') ? { comments: Array.from({ length: 5 }, (_, i) => ({ id: String(i), authorNickname: `테스트 ${i}`, content: `축하합니다 ${i}`, createdAt: '' })) } : { guest: null } } }));
+      const result = names.map(name => ({ result: { data: name.endsWith('.list') ? { comments: Array.from({ length: 6 }, (_, i) => ({ id: String(i), authorNickname: `테스트 ${i}`, content: `축하합니다 ${i}`, createdAt: '' })) } : { guest: null } } }));
       return route.fulfill({ json: result });
     });
     await context.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: { writeText: async value => { window.__copiedAddress = value; } }, configurable: true }));
@@ -103,7 +103,7 @@ test('Papillon assets, interactions and isolated administrator workflow', { time
       return shape && Math.abs(shape.getBoundingClientRect().top - 527.47) < 2;
     });
     await page.getByRole('button', { name: '축하 연락하기', exact: true }).click();
-    assert.equal(await page.getByText('연락처를 준비하고 있습니다.').isVisible(), true);
+    assert.equal(await page.getByRole('link', { name: '테스트 전화하기' }).getAttribute('href'), 'tel:01012345678');
     await page.keyboard.press('Escape');
     assert.equal(await page.getByRole('button', { name: '텍스트', exact: true }).count(), 0);
     assert.equal(await page.getByRole('button', { name: '손글씨', exact: true }).count(), 0);
@@ -115,13 +115,14 @@ test('Papillon assets, interactions and isolated administrator workflow', { time
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('dialog[open]').count(), 0);
     await page.getByRole('button', { name: '예식장 주소 복사' }).click();
-    assert.equal(await page.evaluate(() => window.__copiedAddress), '서울 송파구 송파대로 155');
+    assert.equal(await page.evaluate(() => window.__copiedAddress), '서울특별시 송파구 송파대로 155');
     await page.getByRole('button', { name: '방명록 2페이지' }).click();
     assert.equal(await page.locator('[class*=Guestbook_card]').count(), 1);
     await page.getByRole('button', { name: '축하 메시지 남기기' }).click();
     assert.equal(await page.getByText('메시지를 남기려면 로그인해주세요.').isVisible(), true);
     await page.getByText('신랑측 계좌번호').click();
     assert.equal(await page.getByRole('button', { name: '테스트 계좌 복사' }).isVisible(), true);
+    assert.equal(await page.getByText('예시은행 000-000').isVisible(), true);
     const heart = page.getByRole('button', { name: '하트 눌러 축하하기' });
     await heart.click();
     await page.waitForFunction(() => document.querySelector('body > canvas'));
@@ -142,10 +143,11 @@ test('Papillon assets, interactions and isolated administrator workflow', { time
     assert.equal(await heart.innerText(), '2');
 
     await page.evaluate(() => Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }));
-    await page.getByRole('button', { name: '카카오톡으로 청첩장 공유', exact: true }).click();
-    assert.equal(await page.getByText('카카오톡 공유를 준비하고 있어요. 링크 복사를 이용해 주세요.').isVisible(), true);
+    await page.getByRole('button', { name: '청첩장 공유하기', exact: true }).click();
+    assert.equal(await page.getByText('청첩장 링크를 복사했어요.').isVisible(), true);
+    assert.equal(await page.evaluate(() => window.__copiedAddress), origin + '/');
     await page.evaluate(() => Object.defineProperty(navigator, 'share', { value: async value => { window.__sharedUrl = value.url; }, configurable: true }));
-    await page.getByRole('button', { name: '카카오톡으로 청첩장 공유', exact: true }).click();
+    await page.getByRole('button', { name: '청첩장 공유하기', exact: true }).click();
     assert.equal(await page.evaluate(() => window.__sharedUrl), origin + '/');
     await page.getByRole('button', { name: '청첩장 링크 복사' }).click();
     assert.equal(await page.evaluate(() => window.__copiedAddress), origin + '/');

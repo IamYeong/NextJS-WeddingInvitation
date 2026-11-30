@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { naverWeddingMapStrings } from "@/app/content/strings";
 import NaverWeddingMap from "@/app/components/map/NaverWeddingMap";
+import copyIcon from "./assets/address-copy.webp";
 import styles from "./Location.module.css";
 
 const { venue } = naverWeddingMapStrings;
@@ -22,25 +23,25 @@ const links = [
 export default function Location() {
   const [notice, setNotice] = useState("");
   async function copyAddress() {
-    try { await navigator.clipboard.writeText(venue.address); setNotice("주소를 복사했어요."); }
+    try { await navigator.clipboard.writeText("서울특별시 송파구 송파대로 155"); setNotice("주소를 복사했어요."); }
     catch { setNotice("주소를 복사하지 못했어요."); }
   }
   return <section className={styles.section} aria-labelledby="papillon-location-title">
     <h2 id="papillon-location-title">Location</h2>
-    <p className={styles.venue}>{venue.name} · {venue.floors}</p>
-    <p className={styles.address}>{venue.address} <button type="button" onClick={copyAddress} aria-label="예식장 주소 복사">▣</button></p>
+    <p className={styles.venue}>더컨벤션 ︱ 송파문정</p>
+    <p className={styles.address}>서울특별시 송파구 송파대로 155 <button type="button" onClick={copyAddress} aria-label="예식장 주소 복사"><img src={copyIcon.src} alt="" aria-hidden="true" /></button></p>
     <p className={styles.notice} role="status">{notice}</p>
     <div className={styles.map}><NaverWeddingMap mapOnly /></div>
     <nav className={styles.navigation} aria-label="지도에서 길찾기">{links.map(link => <a key={link.label} href={link.href} target="_blank" rel="noreferrer">{link.label}</a>)}</nav>
     <div className={styles.directions}>
-      <h3>지하철</h3><p>{venue.nearby}</p>
+      <h3>지하철</h3><p>문정역 3번출구 도보 5분</p>
       <section className={styles.bus} aria-labelledby="location-bus-title">
         <h3 id="location-bus-title">버스</h3>
         <div className={styles.busList}>{buses.map(bus => <div className={styles.busRow} key={bus.label}>
           <strong>{bus.label}</strong><span>{bus.routes}</span>
         </div>)}</div>
       </section>
-      <h3>주소</h3><p>{venue.roadAddress}</p>
+      <h3>주차</h3><p>더 컨벤션 송파문정 주차장 2시간 무료</p>
     </div>
   </section>;
 }

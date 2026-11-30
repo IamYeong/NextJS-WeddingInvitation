@@ -6,3 +6,5 @@
 .message { white-space: pre-line; word-break: keep-all; font-size: 14px; line-height: 2; }
 .sender { margin: 7cqw 0 0; font-size: 14px; }
 .sender span { font: 400 15px var(--papillon-display-font, Georgia, serif); }
+
+.message { white-space: pre-line; }

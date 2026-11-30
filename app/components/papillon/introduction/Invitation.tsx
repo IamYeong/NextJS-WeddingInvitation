@@ -1,4 +1,5 @@
 import VisualMedia from "../media/VisualMedia";
+import ContactDialog from "./ContactDialog";
 import { useRef } from "react";
 import type { Person, Photo, LetterMode } from "./types";
 import styles from "./Invitation.module.css";
@@ -18,7 +19,7 @@ function Portrait({ label, person }: { label: string; person: Person }) {
   return <div className={styles.person}>
     <span className={styles.label}>{label}</span>
     {person.photo && <VisualMedia {...person.photo} className={styles.portrait} />}
-    <span>{person.name}</span>
+    <span>{Array.from(person.name).join(" ")}</span>
   </div>;
 }
 
@@ -41,9 +42,7 @@ export default function Invitation({ groom, bride, message, handwrittenMessage, 
     <p className={styles.details}>{date}<br />{venue}</p>
     {contactHref ? <a className={styles.contact} href={contactHref}>축하 연락하기</a> : <>
       <button className={styles.contact} type="button" onClick={() => contactDialog.current?.showModal()}>축하 연락하기</button>
-      <dialog className={styles.dialog} ref={contactDialog} aria-labelledby="contact-dialog-title" onClick={event => { if (event.target === event.currentTarget) contactDialog.current?.close(); }}>
-        <h3 id="contact-dialog-title">축하 연락하기</h3><p>연락처를 준비하고 있습니다.</p><button type="button" onClick={() => contactDialog.current?.close()}>닫기</button>
-      </dialog>
+      <ContactDialog dialog={contactDialog} />
     </>}
   </section>;
 }

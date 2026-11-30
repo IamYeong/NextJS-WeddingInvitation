@@ -123,7 +123,7 @@ export default function NaverWeddingMap({ mapOnly = false }: { mapOnly?: boolean
   }, []);
 
   return (
-    <section className={mapOnly ? undefined : styles.section} aria-label={mapOnly ? "예식장 지도" : undefined} aria-labelledby={mapOnly ? undefined : "wedding-map-title"}>
+    <section className={mapOnly ? styles.mapOnly : styles.section} aria-label={mapOnly ? "예식장 지도" : undefined} aria-labelledby={mapOnly ? undefined : "wedding-map-title"}>
       {!mapOnly && (
       <div className={styles.copy}>
         <p className={styles.eyebrow}>{naverWeddingMapStrings.labels.section}</p>

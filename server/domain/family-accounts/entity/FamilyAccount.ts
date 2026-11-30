@@ -10,4 +10,6 @@ export type FamilyAccount = {
   role: FamilyRole;
   name: string;
   accountNumber: string;
+  bankName?: string;
+  phone?: string;
 };

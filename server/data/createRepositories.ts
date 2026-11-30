@@ -56,6 +56,7 @@ function createFamilyAccountRepository(): FamilyAccountRepository {
     }
     return new FamilyAccountRepositoryImpl(
       new GoogleSheetsClient(getGoogleSheetsConfig(sheetName)),
+      new GoogleSheetsClient(getGoogleSheetsConfig("database")),
     );
   } catch (error) {
     return { async list() { throw error; } };
