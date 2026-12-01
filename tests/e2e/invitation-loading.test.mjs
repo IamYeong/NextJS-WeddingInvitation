@@ -7,7 +7,6 @@ import { join } from 'node:path';
 import { createServer } from 'node:net';
 import { DatabaseSync } from 'node:sqlite';
 import { chromium } from 'playwright';
-import sharp from 'sharp';
 
 const pixel = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a6qQAAAAASUVORK5CYII=', 'base64');
 
@@ -49,35 +48,28 @@ test('invitation remains hidden until the photo and initial component data finis
       return url.origin === origin ? route.continue() : route.abort();
     });
     await page.goto(origin, { waitUntil: 'domcontentloaded' });
-    assert.equal(await page.getByRole('img', { name: 'Wedding Day' }).isVisible(), true);
+    const loader = page.getByRole('status', { name: '청첩장을 불러오는 중' });
+    const spinner = page.locator('[class*=InvitationLoading_spinner]');
+    const envelope = page.locator('[class*=InvitationLoading_envelope]');
+    assert.equal(await loader.isVisible(), true);
+    assert.equal(await spinner.isVisible(), true);
     assert.equal(await page.getByText('청첩장을 준비하고 있어요.').count(), 0);
     assert.equal(await page.locator('main').getAttribute('aria-hidden'), null);
     assert.equal(await page.locator('[class*=InvitationLoading_hidden]').count(), 1);
-    const inkPixels = async () => {
-      const screenshot = await page.screenshot();
-      const { data, info } = await sharp(screenshot).extract({ left: 30, top: 350, width: 330, height: 145 }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
-      let dark = 0;
-      for (let i = 0; i < data.length; i += info.channels) if (data[i] < 110 && data[i + 1] < 110 && data[i + 2] < 110) dark++;
-      return dark;
-    };
-    await page.waitForTimeout(500);
-    const firstInk = await inkPixels();
-    await page.waitForTimeout(2600);
-    const laterInk = await inkPixels();
-    assert.ok(firstInk > 0 && laterInk > firstInk * 1.5, `writing should grow by strokes: ${firstInk} -> ${laterInk}`);
+    const reference = page.locator('[class*=Cover_envelopeViewport] > div');
+    const metrics = await Promise.all([envelope, reference].map(locator => locator.evaluate(node => {
+      const r = node.getBoundingClientRect();
+      const css = getComputedStyle(node);
+      return { x: r.x, y: r.y, width: r.width, backgroundImage: css.backgroundImage, backgroundSize: css.backgroundSize };
+    })));
+    assert.deepEqual(metrics[0], metrics[1], 'loading envelope must match the cover envelope geometry and asset');
+    const initialTransform = await spinner.evaluate(node => getComputedStyle(node).transform);
+    await page.waitForTimeout(200);
+    assert.notEqual(await spinner.evaluate(node => getComputedStyle(node).transform), initialTransform, 'spinner should rotate');
     releaseData();
     await page.waitForTimeout(250);
-    assert.equal(await page.getByRole('img', { name: 'Wedding Day' }).isVisible(), true);
-    // If loading finishes while the previous loop is being erased, complete a new drawing first.
-    const animationCount = await page.getByRole('img', { name: 'Wedding Day' }).evaluate(svg => {
-      const animations = svg.getAnimations({ subtree: true });
-      animations.forEach(animation => { animation.currentTime = 6305; });
-      return animations.length;
-    });
-    assert.ok(animationCount > 0);
+    assert.equal(await loader.isVisible(), true);
     releasePhoto();
-    await page.waitForTimeout(150);
-    assert.equal(await page.getByRole('img', { name: 'Wedding Day' }).isVisible(), true);
     await page.locator('[class*=InvitationLoading_overlay]').waitFor({ state: 'detached', timeout: 10000 });
     assert.equal(await page.locator('img[alt="테스트 사진"]').isVisible(), true);
   } finally {
