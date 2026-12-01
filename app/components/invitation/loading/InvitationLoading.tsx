@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { naverWeddingMapStrings } from "@/app/content/strings";
 import styles from "./InvitationLoading.module.css";
+import Handwriting from "./Handwriting";
 
 const MAX_WAIT_MS = 15000;
 
@@ -67,7 +68,7 @@ async function loadInitialResources(root: HTMLElement, images: string[]): Promis
 
 export default function InvitationLoading({ images, children }: { images: string[]; children: ReactNode }) {
   const content = useRef<HTMLDivElement>(null);
-  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [status, setStatus] = useState<"loading" | "finishing" | "ready" | "error">("loading");
   useEffect(() => {
     let cancelled = false;
     const root = content.current;
@@ -75,14 +76,15 @@ export default function InvitationLoading({ images, children }: { images: string
     let timeoutId: ReturnType<typeof setTimeout>;
     const timeout = new Promise<never>((_, reject) => { timeoutId = setTimeout(() => reject(new Error("시간 초과")), MAX_WAIT_MS); });
     Promise.race([loadInitialResources(root, images), timeout]).then(() => {
-      if (!cancelled) setStatus("ready");
+      if (!cancelled) setStatus("finishing");
     }).catch(() => { if (!cancelled) setStatus("error"); }).finally(() => clearTimeout(timeoutId));
     return () => { cancelled = true; clearTimeout(timeoutId); };
   }, [images]);
+  const finishLoading = useCallback(() => setStatus("ready"), []);
   return <>
     <div ref={content} className={status === "ready" ? undefined : styles.hidden} inert={status !== "ready"} aria-hidden={status !== "ready"}>{children}</div>
-    {status !== "ready" && <div className={styles.overlay} role={status === "error" ? "alert" : "status"} aria-live="polite">
-      {status === "loading" ? <><span className={styles.spinner} aria-hidden="true" /><p>청첩장을 준비하고 있어요.</p></> : <><p>일부 사진이나 정보를 불러오지 못했어요.</p><button type="button" onClick={() => window.location.reload()}>다시 시도</button><button type="button" onClick={() => setStatus("ready")}>불러온 내용 보기</button></>}
+    {status !== "ready" && <div className={`${styles.overlay} ${status === "error" ? "" : styles.writingOverlay}`} role={status === "error" ? "alert" : "status"} aria-label={status === "error" ? undefined : "청첩장을 불러오는 중"} aria-live="polite">
+      {status === "error" ? <><p>일부 사진이나 정보를 불러오지 못했어요.</p><button type="button" onClick={() => window.location.reload()}>다시 시도</button><button type="button" onClick={() => setStatus("ready")}>불러온 내용 보기</button></> : <Handwriting finishing={status === "finishing"} onFinished={finishLoading} />}
     </div>}
   </>;
 }
