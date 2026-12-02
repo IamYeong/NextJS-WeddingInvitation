@@ -12,18 +12,32 @@ export default function Cover({ groom, bride, photo, date, venue }: Props) {
   const envelope = useRef<HTMLDivElement>(null);
   const cover = useRef<HTMLElement>(null);
   useEffect(() => {
+    const node = envelope.current;
+    const section = cover.current;
+    if (!node || !section) return;
+    const nativeTimeline = CSS.supports("animation-timeline: scroll(root block)") && CSS.supports("animation-range: 0px 1px");
+    let start = 0;
+    let frame = 0;
     const update = () => {
-      const node = envelope.current;
-      if (!node) return;
-      const bounds = cover.current?.getBoundingClientRect();
-      const distance = Math.max(0, -(bounds?.top ?? 0)) * 1.6;
-      node.style.setProperty("--envelope-scroll", `${distance}px`);
-      node.style.visibility = distance > window.innerHeight || (bounds && (bounds.top >= window.innerHeight || bounds.bottom <= 0)) ? "hidden" : "visible";
+      frame = 0;
+      node.style.transform = `translate3d(0, ${Math.min(window.innerHeight, Math.max(0, window.scrollY - start) * 1.6)}px, 0)`;
     };
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
-    return () => { window.removeEventListener("scroll", update); window.removeEventListener("resize", update); };
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
+    const measure = () => {
+      start = section.getBoundingClientRect().top + window.scrollY;
+      const height = window.innerHeight;
+      node.style.setProperty("--cover-start", `${start}px`);
+      node.style.setProperty("--cover-end", `${start + height / 1.6}px`);
+      node.style.setProperty("--cover-distance", `${height}px`);
+      if (!nativeTimeline) update();
+    };
+    measure();
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    observer?.observe(document.body);
+    observer?.observe(section);
+    if (!nativeTimeline) window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", measure);
+    return () => { observer?.disconnect(); window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", measure); cancelAnimationFrame(frame); };
   }, []);
   return <section ref={cover} className={styles.cover} aria-label="청첩장 표지">
     <div className={styles.names}>
