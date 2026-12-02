@@ -59,6 +59,6 @@ function createFamilyAccountRepository(): FamilyAccountRepository {
       new GoogleSheetsClient(getGoogleSheetsConfig("database")),
     );
   } catch (error) {
-    return { async list() { throw error; } };
+    return { async list() { throw error; }, async updateAccountNumber() { throw error; } };
   }
 }

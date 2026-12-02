@@ -8,7 +8,22 @@ const roles: FamilyRole[] = [
 ];
 
 export class FamilyAccountRepositoryImpl implements FamilyAccountRepository {
-  constructor(private readonly sheetsClient: Pick<GoogleSheetsClient, "getValues">, private readonly detailsClient?: Pick<GoogleSheetsClient, "getValues">) {}
+  private readonly sheetsClient: Pick<GoogleSheetsClient, "getValues" | "updateValues">;
+  private readonly detailsClient?: Pick<GoogleSheetsClient, "getValues">;
+
+  constructor(sheetsClient: Pick<GoogleSheetsClient, "getValues" | "updateValues">, detailsClient?: Pick<GoogleSheetsClient, "getValues">) {
+    this.sheetsClient = sheetsClient;
+    this.detailsClient = detailsClient;
+  }
+
+  async updateAccountNumber(role: FamilyRole, previous: string, value: string): Promise<void> {
+    const index = roles.indexOf(role);
+    if (index < 0) throw new Error("계좌 구분이 올바르지 않습니다.");
+    const rows = await this.sheetsClient.getValues("B1:C6");
+    if (!rows[index]?.[0]?.trim()) throw new Error("계좌의 예금주를 찾을 수 없습니다.");
+    if ((rows[index]?.[1]?.trim() ?? "") !== previous) throw new Error("계좌 정보가 변경되었습니다. 새로고침 후 다시 시도해 주세요.");
+    await this.sheetsClient.updateValues(`C${index + 1}`, [[value]], "RAW");
+  }
 
   async list(): Promise<FamilyAccount[]> {
     const rows = await this.sheetsClient.getValues("B1:C6");
