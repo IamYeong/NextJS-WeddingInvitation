@@ -156,6 +156,8 @@ test('Papillon assets, interactions and isolated administrator workflow', { time
     await page.getByRole('button', { name: '초대의 글과 프로필', exact: true }).click();
     await page.getByLabel('표시 형식').selectOption('text');
     await page.getByLabel('초대의 글', { exact: true }).fill('함께해 주세요.\n고맙습니다.');
+    await page.getByLabel('신랑 이름', { exact: true }).fill('진영');
+    await page.getByLabel('예식 날짜 안내', { exact: true }).fill('예식 날짜 테스트');
     await page.getByRole('button', { name: '가족의 편지', exact: true }).click();
     await page.getByLabel('표시 형식').selectOption('text');
     await page.getByRole('button', { name: '포토북', exact: true }).click();
@@ -166,6 +168,8 @@ test('Papillon assets, interactions and isolated administrator workflow', { time
     await page.getByRole('button', { name: '불러온 내용 보기' }).click();
     assert.equal(await page.locator('img[alt*="손글씨"]').count(), 0);
     assert.equal(await page.getByText('함께해 주세요. 고맙습니다.').count(), 1);
+    assert.match(await page.title(), /진영/);
+    assert.match(await page.locator('meta[name=description]').getAttribute('content'), /예식 날짜 테스트/);
     assert.equal(await page.getByRole('button', { name: '썸네일', exact: true }).count(), 0);
     assert.equal(await page.getByRole('button', { name: '사진 2 선택' }).count(), 1);
     const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });

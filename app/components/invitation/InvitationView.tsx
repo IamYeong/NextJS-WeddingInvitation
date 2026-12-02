@@ -45,14 +45,14 @@ export default function InvitationView({ sections, couple, family, preview = fal
       letters: <Letters title={text("title")} groomTitle={text("groomTitle")} brideTitle={text("brideTitle")} groom={{ image: photo(0), sender: groomParents, message: text("groomMessage") }} bride={{ image: photo(1), sender: brideParents, message: text("brideMessage") }} mode={guestLetterMode ?? (section.displayMode === "text" ? "text" : "handwriting")} onModeChange={setGuestLetterMode} />,
       calendar: <Calendar year={year} month={month} day={day} groomName={groom.name} brideName={bride.name} title={text("title")} countdownLabel={text("countdown")} />,
       "photo-book": <PhotoBook media={media} displayMode={section.displayMode === "thumbnail" ? "thumbnail" : "gallery"} title={text("title")} empty={text("empty")} />,
-      location: <Location title={text("title")} venueName={text("venue")} address={text("address")} subwayTitle={text("subwayTitle")} busTitle={text("busTitle")} parkingTitle={text("parkingTitle")} subway={text("subway")} parking={text("parking")} busRoutes={[text("busGeneral"), text("busTrunk"), text("busBranch"), text("busExpress")]} />,
+      location: <Location title={text("title")} venueName={text("venue")} address={text("address")} subwayTitle={text("subwayTitle")} busTitle={text("busTitle")} parkingTitle={text("parkingTitle")} subway={text("subway")} parking={text("parking")} busRoutes={[text("busGeneral"), text("busTrunk"), text("busBranch"), text("busExpress")]} busLabels={[text("busGeneralLabel"), text("busTrunkLabel"), text("busBranchLabel"), text("busExpressLabel")]} navigationLabels={[text("navNaver"), text("navKakao"), text("navGoogle")]} />,
       guestbook: preview ? <section><h2>Guest Book</h2><p>방명록 미리보기</p></section> : <Guestbook title={text("title")} writeLabel={text("write")} loginMessage={text("login")} />,
       information: <Information title={text("title")} items={[
         { title: text("trafficTitle"), paragraphs: [text("traffic").split("\n")] },
         { title: text("shuttleTitle"), paragraphs: [[text("shuttleRoute")], [
-          { label: "탑승장소", value: text("shuttlePlace") },
-          { label: "출발시간", value: text("shuttleTime") },
-          { label: "차량번호", value: text("shuttleVehicle") },
+          { label: text("shuttlePlaceLabel"), value: text("shuttlePlace") },
+          { label: text("shuttleTimeLabel"), value: text("shuttleTime") },
+          { label: text("shuttleVehicleLabel"), value: text("shuttleVehicle") },
         ], text("shuttleNote").split("\n")] },
       ]} />,
       accounts: <WeddingGift title={text("title")} groomTitle={text("groomTitle")} brideTitle={text("brideTitle")} copyLabel={text("copy")} />,
