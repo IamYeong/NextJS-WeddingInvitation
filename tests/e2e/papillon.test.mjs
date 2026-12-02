@@ -105,8 +105,15 @@ test('Papillon assets, interactions and isolated administrator workflow', { time
     await page.getByRole('button', { name: '축하 연락하기', exact: true }).click();
     assert.equal(await page.getByRole('link', { name: '테스트 전화하기' }).getAttribute('href'), 'tel:01012345678');
     await page.keyboard.press('Escape');
-    assert.equal(await page.getByRole('button', { name: '텍스트', exact: true }).count(), 0);
-    assert.equal(await page.getByRole('button', { name: '손글씨', exact: true }).count(), 0);
+    const textButtons = page.getByRole('button', { name: '텍스트', exact: true });
+    const handwritingButtons = page.getByRole('button', { name: '손글씨', exact: true });
+    assert.equal(await textButtons.count(), 2);
+    assert.equal(await handwritingButtons.count(), 2);
+    await textButtons.first().click();
+    assert.deepEqual(await textButtons.evaluateAll(buttons => buttons.map(button => button.getAttribute('aria-pressed'))), ['true', 'true']);
+    assert.equal(await page.locator('img[alt*="손글씨"]').count(), 0);
+    await handwritingButtons.last().click();
+    assert.deepEqual(await handwritingButtons.evaluateAll(buttons => buttons.map(button => button.getAttribute('aria-pressed'))), ['true', 'true']);
     assert.equal(await page.locator('img[alt*="손글씨"]').count(), 3);
     assert.equal(await page.locator('[class*=Calendar_calendar]').evaluate(e => getComputedStyle(e).backgroundColor), 'rgb(53, 53, 53)');
     assert.equal(await page.getByRole('button', { name: '썸네일', exact: true }).count(), 0);
