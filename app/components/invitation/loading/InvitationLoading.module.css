@@ -1,9 +1,14 @@
 .hidden { visibility: hidden; }
 .overlay { position: fixed; inset: 0; z-index: 100000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; background: #fff; color: #353535; text-align: center; font-size: 14px; }
 .loadingScene { container-type: inline-size; position: absolute; inset: 0; width: min(100%, 430px); height: 100%; margin: auto; overflow: hidden; }
-.envelope { position: absolute; top: 53.2cqw; left: 0; width: 100%; aspect-ratio: 418 / 1600; background: top center / 100% auto no-repeat url('../../../assets/papillon/envelope.svg'); }
+.envelope { position: absolute; top: 53.2cqw; left: 0; width: 100%; aspect-ratio: 418 / 1600; background: top center / 100% auto no-repeat url('../../../assets/papillon/envelope-loading.svg'); }
 .envelope::after { content: ""; position: absolute; top: 100%; left: 0; width: 100%; height: 100lvh; background: #e6e6e6; }
-.spinner { position: absolute; top: min(172.2cqw, calc(100svh - 48px)); left: 50%; width: 36px; height: 36px; margin-left: -18px; border: 3px solid #ccc; border-top-color: #353535; border-radius: 50%; animation: spin 1s linear infinite; }
+.writing { position: absolute; top: 83.73cqw; left: 0; width: 100%; height: auto; aspect-ratio: 418 / 120; display: block; pointer-events: none; visibility: hidden; transition: opacity .25s linear; }
+.loadingDots { position: absolute; top: 112.5cqw; left: 0; width: 100%; display: flex; justify-content: center; align-items: center; gap: 5px; }
+.loadingDots span { width: 3px; height: 3px; border-radius: 50%; background: #615b5b; animation: dotBounce 1.1s ease-in-out infinite; }
+.loadingDots span:nth-child(2) { animation-delay: .14s; }
+.loadingDots span:nth-child(3) { animation-delay: .28s; }
+.screenReaderStatus { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .overlay button { min-width: 160px; min-height: 44px; border: 1px solid #353535; background: #fff; color: #353535; cursor: pointer; }
-@keyframes spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+@keyframes dotBounce { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .loadingDots span { animation: none; } .writing { transition: none; } .inkGroup { mask: none; } }

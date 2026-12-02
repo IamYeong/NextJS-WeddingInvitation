@@ -48,11 +48,16 @@ test('invitation remains hidden until the photo and initial component data finis
       return url.origin === origin ? route.continue() : route.abort();
     });
     await page.goto(origin, { waitUntil: 'domcontentloaded' });
-    const loader = page.getByRole('status', { name: '청첩장을 불러오는 중' });
-    const spinner = page.locator('[class*=InvitationLoading_spinner]');
+    const loader = page.locator('[class*=InvitationLoading_overlay]');
+    const dots = page.locator('[class*=InvitationLoading_loadingDots]');
+    const writing = page.locator('[class*=InvitationLoading_writing]');
+    const status = page.locator('[class*=InvitationLoading_screenReaderStatus]');
     const envelope = page.locator('[class*=InvitationLoading_envelope]');
     assert.equal(await loader.isVisible(), true);
-    assert.equal(await spinner.isVisible(), true);
+    assert.equal(await dots.isVisible(), true);
+    assert.equal(await dots.locator('span').count(), 3);
+    assert.equal(await writing.isVisible(), true);
+    assert.match(await status.textContent(), /불러오는 중/);
     assert.equal(await page.getByText('청첩장을 준비하고 있어요.').count(), 0);
     assert.equal(await page.locator('main').getAttribute('aria-hidden'), null);
     assert.equal(await page.locator('[class*=InvitationLoading_hidden]').count(), 1);
@@ -60,18 +65,25 @@ test('invitation remains hidden until the photo and initial component data finis
     const metrics = await Promise.all([envelope, reference].map(locator => locator.evaluate(node => {
       const r = node.getBoundingClientRect();
       const css = getComputedStyle(node);
-      return { x: r.x, y: r.y, width: r.width, backgroundImage: css.backgroundImage, backgroundSize: css.backgroundSize };
+      return { x: r.x, y: r.y, width: r.width, backgroundSize: css.backgroundSize };
     })));
-    assert.deepEqual(metrics[0], metrics[1], 'loading envelope must match the cover envelope geometry and asset');
-    const initialTransform = await spinner.evaluate(node => getComputedStyle(node).transform);
+    assert.deepEqual(metrics[0], metrics[1], 'loading envelope must match the cover envelope geometry');
+    const writingBounds = await writing.boundingBox();
+    const envelopeBounds = await envelope.boundingBox();
+    const dotsBounds = await dots.boundingBox();
+    assert.ok(Math.abs(writingBounds.y - envelopeBounds.y - envelopeBounds.width * 350 / 418) < 1, 'writing must use original envelope SVG coordinates');
+    assert.ok(Math.abs(dotsBounds.y - envelopeBounds.y - envelopeBounds.width * 1.125) < 1, 'loading dots must be below the writing');
+    const initialOffset = await writing.locator('#brush-0').evaluate(node => getComputedStyle(node).strokeDashoffset);
     await page.waitForTimeout(200);
-    assert.notEqual(await spinner.evaluate(node => getComputedStyle(node).transform), initialTransform, 'spinner should rotate');
+    assert.notEqual(await writing.locator('#brush-0').evaluate(node => getComputedStyle(node).strokeDashoffset), initialOffset, 'brush should advance');
     releaseData();
     await page.waitForTimeout(250);
     assert.equal(await loader.isVisible(), true);
     releasePhoto();
     await page.locator('[class*=InvitationLoading_overlay]').waitFor({ state: 'detached', timeout: 10000 });
     assert.equal(await page.locator('img[alt="테스트 사진"]').isVisible(), true);
+    assert.match(await status.textContent(), /완료/);
+    assert.equal(await dots.count(), 0);
   } finally {
     if (browser) await browser.close();
     if (server.exitCode === null) { server.kill('SIGTERM'); await new Promise(resolve => server.once('exit', resolve)); }
