@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { naverWeddingMapStrings } from "@/app/content/strings";
 import styles from "./InvitationLoading.module.css";
+import Handwriting from "./Handwriting";
 
 const MAX_WAIT_MS = 15000;
 
@@ -80,9 +81,10 @@ export default function InvitationLoading({ images, children }: { images: string
     return () => { cancelled = true; clearTimeout(timeoutId); };
   }, [images]);
   return <>
+    <div className={styles.screenReaderStatus} role="status" aria-live="polite">{status === "loading" ? "청첩장을 불러오는 중입니다." : status === "ready" ? "청첩장 로딩이 완료되었습니다." : ""}</div>
     <div ref={content} className={status === "ready" ? undefined : styles.hidden} inert={status !== "ready"} aria-hidden={status !== "ready"}>{children}</div>
-    {status !== "ready" && <div className={styles.overlay} role={status === "error" ? "alert" : "status"} aria-label={status === "error" ? undefined : "청첩장을 불러오는 중"} aria-live="polite">
-      {status === "error" ? <><p>일부 사진이나 정보를 불러오지 못했어요.</p><button type="button" onClick={() => window.location.reload()}>다시 시도</button><button type="button" onClick={() => setStatus("ready")}>불러온 내용 보기</button></> : <div className={styles.loadingScene} aria-hidden="true"><div className={styles.envelope} /><span className={styles.spinner} /></div>}
+    {status !== "ready" && <div className={styles.overlay} role={status === "error" ? "alert" : undefined}>
+      {status === "error" ? <><p>일부 사진이나 정보를 불러오지 못했어요.</p><button type="button" onClick={() => window.location.reload()}>다시 시도</button><button type="button" onClick={() => setStatus("ready")}>불러온 내용 보기</button></> : <div className={styles.loadingScene} aria-hidden="true"><div className={styles.envelope}><Handwriting /><span className={styles.loadingDots}><span /><span /><span /></span></div></div>}
     </div>}
   </>;
 }
