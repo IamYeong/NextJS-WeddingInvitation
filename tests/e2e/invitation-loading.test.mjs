@@ -54,6 +54,12 @@ test('invitation remains hidden until the photo and initial component data finis
     const status = page.locator('[class*=InvitationLoading_screenReaderStatus]');
     const envelope = page.locator('[class*=InvitationLoading_envelope]');
     assert.equal(await loader.isVisible(), true);
+    await page.mouse.wheel(0, 700);
+    await page.keyboard.press('PageDown');
+    await page.waitForTimeout(150);
+    assert.equal(await page.evaluate(() => window.scrollY), 0, 'scroll input must not move the invitation while loading');
+    const touchCancelled = await loader.evaluate(node => !node.dispatchEvent(new Event('touchmove', { bubbles: true, cancelable: true })));
+    assert.equal(touchCancelled, true, 'touch scroll is cancelled over the loading overlay');
     assert.equal(await dots.isVisible(), true);
     assert.equal(await dots.locator('span').count(), 3);
     assert.equal(await writing.isVisible(), true);
@@ -84,6 +90,10 @@ test('invitation remains hidden until the photo and initial component data finis
     assert.equal(await page.locator('img[alt="테스트 사진"]').isVisible(), true);
     assert.match(await status.textContent(), /완료/);
     assert.equal(await dots.count(), 0);
+    assert.equal(await page.evaluate(() => window.scrollY), 0, 'finishing loading leaves the initial scroll position intact');
+    await page.mouse.wheel(0, 350);
+    await page.waitForFunction(() => window.scrollY > 0);
+
   } finally {
     if (browser) await browser.close();
     if (server.exitCode === null) { server.kill('SIGTERM'); await new Promise(resolve => server.once('exit', resolve)); }

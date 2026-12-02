@@ -90,11 +90,10 @@ test('Papillon assets, interactions and isolated administrator workflow', { time
       const coverage = await envelope.evaluate(e => {
         const shape = e.firstElementChild;
         const box = shape.getBoundingClientRect();
-        const fill = getComputedStyle(shape, '::after');
-        return { bottom: box.bottom + parseFloat(fill.height), color: fill.backgroundColor, top: box.top };
+        return { bottom: box.bottom, top: box.top, height: box.height, width: box.width };
       });
       assert.ok(coverage.top < viewport.height && coverage.bottom >= viewport.height, `envelope should reach bottom at ${viewport.width}x${viewport.height}`);
-      assert.equal(coverage.color, 'rgb(230, 230, 230)');
+      assert.ok(Math.abs(coverage.height / coverage.width - 3200 / 418) < 0.01, 'envelope uses the extended asset aspect ratio');
     }
     await page.setViewportSize({ width: 390, height: 844 });
     await page.evaluate(() => scrollTo(0, 0));
