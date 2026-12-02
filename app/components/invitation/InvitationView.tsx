@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+import type { LetterMode } from "@/app/components/papillon/introduction/types";
 import BackgroundMusic from "@/app/components/papillon/music/BackgroundMusic";
 import Cover from "@/app/components/papillon/introduction/Cover";
 import Invitation from "@/app/components/papillon/introduction/Invitation";
@@ -22,6 +23,7 @@ import styles from "./InvitationView.module.css";
 import InvitationLoading from "./loading/InvitationLoading";
 
 export default function InvitationView({ sections, couple, family, preview = false }: { sections: InvitationSection[]; couple: CoupleNames; family?: FamilyNames; preview?: boolean }) {
+  const [guestLetterMode, setGuestLetterMode] = useState<LetterMode | null>(null);
   const images = useMemo(() => sections.flatMap(section => section.media.filter(item => item.type === "image").map(item => item.url)), [sections]);
   const groomParents = family?.groomParents.join(" · ") ?? "";
   const brideParents = family?.brideParents.join(" · ") ?? "";
@@ -32,9 +34,9 @@ export default function InvitationView({ sections, couple, family, preview = fal
     const photo = (index: number) => media[index] ? { src: media[index].src, alt: media[index].alt, type: media[index].type } : undefined;
     const nodes: Record<string, React.ReactNode> = {
       cover: <Cover groom={groom} bride={bride} photo={photo(0)} date="2027. 1. 2. SAT. 2:00 PM" venue="THE CONVENTION SONGPA MUNJEONG" />,
-      invitation: <Invitation groom={{ ...groom, photo: photo(0) }} bride={{ ...bride, photo: photo(1) }} message={wedding.overview.message} handwrittenMessage={photo(2)} mode={section.displayMode === "text" ? "text" : "handwriting"} date={wedding.date} venue={wedding.venue} />,
+      invitation: <Invitation groom={{ ...groom, photo: photo(0) }} bride={{ ...bride, photo: photo(1) }} message={wedding.overview.message} handwrittenMessage={photo(2)} mode={guestLetterMode ?? (section.displayMode === "text" ? "text" : "handwriting")} onModeChange={setGuestLetterMode} date={wedding.date} venue={wedding.venue} />,
       media: <WeddingMedia media={media[0]} />,
-      letters: <Letters groom={{ image: photo(0), sender: groomParents, message: "사랑하는 아들 진영아!\n한 사람과 평생을 약속하고\n새로운 가정을 준비하는\n너를 보니 참 든든하고 대견하구나.\n앞으로 좋은 날도 어려운 날도\n함께 나누며 서로에게 힘이 되어주길 바란다.\n두 사람의 시작을 진심으로 축복한다!" }} bride={{ image: photo(1), sender: brideParents, message: "사랑하는 우리 딸, 지수야\n평생을 함께하고 싶은 사람을 만나\n새로운 출발을 앞두고 있구나.\n언제나 서로를 존중하며\n웃음이 머무는 가정을 만들어가길 바랄게.\n네가 걸어갈 앞날에 따뜻한\n행복이 오래 함께 하기를…" }} mode={section.displayMode === "text" ? "text" : "handwriting"} />,
+      letters: <Letters groom={{ image: photo(0), sender: groomParents, message: "사랑하는 아들 진영아!\n한 사람과 평생을 약속하고\n새로운 가정을 준비하는\n너를 보니 참 든든하고 대견하구나.\n앞으로 좋은 날도 어려운 날도\n함께 나누며 서로에게 힘이 되어주길 바란다.\n두 사람의 시작을 진심으로 축복한다!" }} bride={{ image: photo(1), sender: brideParents, message: "사랑하는 우리 딸, 지수야\n평생을 함께하고 싶은 사람을 만나\n새로운 출발을 앞두고 있구나.\n언제나 서로를 존중하며\n웃음이 머무는 가정을 만들어가길 바랄게.\n네가 걸어갈 앞날에 따뜻한\n행복이 오래 함께 하기를…" }} mode={guestLetterMode ?? (section.displayMode === "text" ? "text" : "handwriting")} onModeChange={setGuestLetterMode} />,
       calendar: <Calendar year={wedding.year} month={wedding.month} day={wedding.day} groomName={groom.name} brideName={bride.name} />,
       "photo-book": <PhotoBook media={media} displayMode={section.displayMode === "thumbnail" ? "thumbnail" : "gallery"} />,
       location: <Location />,

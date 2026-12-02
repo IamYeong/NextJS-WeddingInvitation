@@ -1,10 +1,12 @@
 import VisualMedia from "../media/VisualMedia";
 import ContactDialog from "./ContactDialog";
+import LetterModeToggle from "./LetterModeToggle";
 import { useRef } from "react";
 import type { Person, Photo, LetterMode } from "./types";
 import styles from "./Invitation.module.css";
 
 type Props = {
+  title?: string;
   groom: Person;
   bride: Person;
   message: string;
@@ -13,6 +15,7 @@ type Props = {
   venue: string;
   contactHref?: string;
   mode: LetterMode;
+  onModeChange: (mode: LetterMode) => void;
 };
 
 function Portrait({ label, person }: { label: string; person: Person }) {
@@ -23,10 +26,11 @@ function Portrait({ label, person }: { label: string; person: Person }) {
   </div>;
 }
 
-export default function Invitation({ groom, bride, message, handwrittenMessage, date, venue, contactHref, mode }: Props) {
+export default function Invitation({ title = "Invitation", groom, bride, message, handwrittenMessage, date, venue, contactHref, mode, onModeChange }: Props) {
   const contactDialog = useRef<HTMLDialogElement>(null);
   return <section className={styles.invitation} aria-labelledby="papillon-invitation-title">
-    <h2 id="papillon-invitation-title" className={styles.title}>Invitation</h2>
+    <LetterModeToggle mode={mode} onChange={onModeChange} />
+    <h2 id="papillon-invitation-title" className={styles.title}>{title}</h2>
     {handwrittenMessage && mode === "handwriting"
       ? <VisualMedia {...handwrittenMessage} className={styles.handwriting} />
       : <p className={styles.message}>{message}</p>}
