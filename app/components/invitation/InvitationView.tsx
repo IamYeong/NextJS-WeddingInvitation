@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import type { LetterMode } from "@/app/components/papillon/introduction/types";
 import BackgroundMusic from "@/app/components/papillon/music/BackgroundMusic";
 import Cover from "@/app/components/papillon/introduction/Cover";
+import { useCoverVariant } from "@/app/components/papillon/introduction/CoverVariant";
 import Invitation from "@/app/components/papillon/introduction/Invitation";
 import Letters from "@/app/components/papillon/introduction/Letters";
 import Calendar from "@/app/components/papillon/introduction/Calendar";
@@ -24,6 +25,7 @@ import styles from "./InvitationView.module.css";
 import InvitationLoading from "./loading/InvitationLoading";
 
 export default function InvitationView({ sections, couple, family, preview = false }: { sections: InvitationSection[]; couple: CoupleNames; family?: FamilyNames; preview?: boolean }) {
+  const coverVariant = useCoverVariant();
   const [guestLetterMode, setGuestLetterMode] = useState<LetterMode | null>(null);
   const images = useMemo(() => sections.flatMap(section => section.media.filter(item => item.type === "image").map(item => item.url)), [sections]);
   const groomParents = family?.groomParents.join(" · ") ?? "";
@@ -32,7 +34,7 @@ export default function InvitationView({ sections, couple, family, preview = fal
   const coverText = sections.find(section => section.component === "cover")?.text;
   const groom = { name: sectionText("invitation", invitationText, "groomName"), englishName: sectionText("cover", coverText, "groomEnglish"), familyDescription: groomParents ? `${groomParents}의 아들` : undefined };
   const bride = { name: sectionText("invitation", invitationText, "brideName"), englishName: sectionText("cover", coverText, "brideEnglish"), familyDescription: brideParents ? `${brideParents}의 딸` : undefined };
-  const page = <div className={styles.page}>{!preview && <BackgroundMusic />}{sections.map(section => {
+  const page = <div className={`${styles.page} ${coverVariant === "v3" || coverVariant === "v4" ? styles.unclipped : ""}`}>{!preview && <BackgroundMusic />}{sections.map(section => {
     const media = section.media.map(item => ({ id: item.id, src: preview ? videoPreviewSource(item) : item.url, alt: item.alt, type: item.type }));
     const photo = (index: number) => media[index] ? { src: media[index].src, alt: media[index].alt, type: media[index].type } : undefined;
     const text = (key: string) => sectionText(section.component, section.text, key);
