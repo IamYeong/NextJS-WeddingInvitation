@@ -97,11 +97,19 @@ test('Papillon assets, interactions and isolated administrator workflow', { time
       assert.equal(coverage.color, 'rgb(230, 230, 230)');
     }
     await page.setViewportSize({ width: 390, height: 844 });
+    await page.evaluate(() => scrollTo(0, 0));
+    await page.waitForTimeout(100);
+    const envelopeAtTop = await envelope.boundingBox();
+    assert.ok(envelopeAtTop.height >= 3 * 844 - 1, 'envelope clipping area extends well below the viewport');
     await page.evaluate(() => scrollTo(0, 200));
     await page.waitForFunction(() => {
       const shape = document.querySelector('[class*=Cover_envelopeViewport]')?.firstElementChild;
       return shape && Math.abs(shape.getBoundingClientRect().top - 527.47) < 2;
     });
+    await page.evaluate(() => scrollTo(0, 0));
+    await page.waitForFunction(() => Math.abs(document.querySelector('[class*=Cover_envelopeViewport]').getBoundingClientRect().top) < 1);
+    await page.evaluate(() => scrollTo(0, 200));
+    await page.waitForFunction(() => document.querySelector('[class*=Cover_envelopeViewport]').getBoundingClientRect().top > 300);
     await page.getByRole('button', { name: '축하 연락하기', exact: true }).click();
     assert.equal(await page.getByRole('link', { name: '테스트 전화하기' }).getAttribute('href'), 'tel:01012345678');
     await page.keyboard.press('Escape');
