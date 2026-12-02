@@ -5,6 +5,7 @@ import { sectionText, sectionTextFields } from "@/server/domain/invitation/entit
 import { sectionCatalog } from "../../invitation/catalog";
 import type { EditorMedia, EditorSection } from "./types";
 import { videoPreviewSource } from "@/app/components/papillon/media/previewSource";
+import AccountEditor from "./AccountEditor";
 import MediaPicker from "./MediaPicker";
 import MediaUrlInput from "./MediaUrlInput";
 import styles from "./admin.module.css";
@@ -56,6 +57,7 @@ export default function SectionEditor({ section, onChange, onRemove }: {
       {section.component === "calendar" && <p className={styles.hint}>달력 날짜는 YYYY-MM-DD 형식입니다. 표지와 초대글의 날짜 문구는 각 섹션에서 따로 수정해 주세요.</p>}
       {section.component === "location" && <p className={styles.hint}>예식장 이름·주소는 표시와 주소 복사에 적용됩니다. 지도 좌표와 길찾기 위치는 바뀌지 않으므로 장소를 변경할 때는 별도 설정이 필요합니다.</p>}
     </fieldset>}
+    {section.component === "accounts" && <AccountEditor />}
     {definition?.maxMedia ? <>
       <p className={styles.hint}>사진을 누르면 해당 사진을 바꿀 수 있습니다. 선택 후 적용을 눌러 주세요.</p>
       <div className={styles.chosen}>{items.map((item, index) => {

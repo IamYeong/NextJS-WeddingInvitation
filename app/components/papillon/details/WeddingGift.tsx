@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { accountNumberForCopy } from "@/server/domain/family-accounts/entity/accountNumber";
 import type { FamilyAccount, FamilyRole } from "@/server/domain/family-accounts/entity/FamilyAccount";
 import styles from "./WeddingGift.module.css";
 
@@ -23,7 +24,9 @@ export default function WeddingGift({ title = "Wedding Gift", groomTitle = "신�
     return () => controller.abort();
   }, [attempt]);
   async function copy(account: FamilyAccount) {
-    try { await navigator.clipboard.writeText(account.accountNumber); setNotice(`${account.name} 님의 계좌번호를 복사했어요.`); }
+    const number = accountNumberForCopy(account.accountNumber);
+    if (!number) { setNotice("계좌번호를 확인할 수 없어요. 표시된 정보를 확인해 주세요."); return; }
+    try { await navigator.clipboard.writeText(number); setNotice(`${account.name} 님의 계좌번호를 복사했어요.`); }
     catch { setNotice("복사하지 못했어요. 계좌번호를 길게 눌러 복사해주세요."); }
   }
   return <section className={styles.section} aria-labelledby="papillon-gift-title" data-initial-status={status}>

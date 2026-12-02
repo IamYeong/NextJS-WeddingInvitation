@@ -59,7 +59,14 @@ test('Papillon assets, interactions and isolated administrator workflow', { time
       const url = new URL(route.request().url());
       return url.origin === origin ? route.continue() : route.abort();
     });
-    await context.route('**/api/family-accounts', route => route.fulfill({ json: { accounts: [{ role: 'groom', name: '테스트', accountNumber: '000-000', bankName: '예시은행', phone: '010-1234-5678' }] } }));
+    let accountValue = '예시은행 000-000';
+    await context.route('**/api/family-accounts', route => route.fulfill({ json: { accounts: [{ role: 'groom', name: '테스트', accountNumber: accountValue, phone: '010-1234-5678' }] } }));
+    await context.route('**/api/admin/accounts', route => {
+      const data = route.request().postDataJSON();
+      if (data.previous !== accountValue) return route.fulfill({ status: 409, json: { message: '계좌 정보가 변경되었습니다.' } });
+      accountValue = data.value;
+      return route.fulfill({ json: { accountNumber: accountValue } });
+    });
     await context.route('**/api/trpc/**', route => {
       const names = new URL(route.request().url()).pathname.split('/api/trpc/')[1].split(',');
       const result = names.map(name => ({ result: { data: name.endsWith('.list') ? { comments: Array.from({ length: 6 }, (_, i) => ({ id: String(i), authorNickname: `테스트 ${i}`, content: `축하합니다 ${i}`, createdAt: '' })) } : { guest: null } } }));
@@ -137,6 +144,8 @@ test('Papillon assets, interactions and isolated administrator workflow', { time
     await page.getByText('신랑측 계좌번호').click();
     assert.equal(await page.getByRole('button', { name: '테스트 계좌 복사' }).isVisible(), true);
     assert.equal(await page.getByText('예시은행 000-000').isVisible(), true);
+    await page.getByRole('button', { name: '테스트 계좌 복사' }).click();
+    assert.equal(await page.evaluate(() => window.__copiedAddress), '000-000');
     const heart = page.getByRole('button', { name: '하트 눌러 축하하기' });
     await heart.click();
     await page.waitForFunction(() => document.querySelector('body > canvas'));
@@ -165,8 +174,14 @@ test('Papillon assets, interactions and isolated administrator workflow', { time
     assert.equal(await page.evaluate(() => window.__sharedUrl), origin + '/');
     await page.getByRole('button', { name: '청첩장 링크 복사' }).click();
     assert.equal(await page.evaluate(() => window.__copiedAddress), origin + '/');
+    assert.equal((await page.request.post(`${origin}/api/admin/accounts`, { data: { role: 'groom', previous: '', value: '123-456-789' } })).status(), 401);
     await context.addCookies([{ name: 'admin_session', value: sessionCookie(), url: origin }]);
     await page.goto(`${origin}/admin`, { waitUntil: 'load' });
+    await page.getByRole('button', { name: '마음 전하실 곳', exact: true }).click();
+    await page.getByLabel('신랑 은행명과 계좌번호').fill('다른은행 123-456-789');
+    await page.getByRole('button', { name: '계좌 저장', exact: true }).click();
+    await page.getByText('신랑 계좌 정보를 저장했습니다.').waitFor();
+    assert.equal(accountValue, '다른은행 123-456-789');
     await page.getByRole('button', { name: '초대의 글과 프로필', exact: true }).click();
     await page.getByLabel('표시 형식').selectOption('text');
     await page.getByLabel('초대의 글', { exact: true }).fill('함께해 주세요.\n고맙습니다.');
@@ -182,6 +197,10 @@ test('Papillon assets, interactions and isolated administrator workflow', { time
     await page.getByRole('button', { name: '불러온 내용 보기' }).click();
     assert.equal(await page.locator('img[alt*="손글씨"]').count(), 0);
     assert.equal(await page.getByText('함께해 주세요. 고맙습니다.').count(), 1);
+    await page.getByText('신랑측 계좌번호').click();
+    assert.equal(await page.getByText('다른은행 123-456-789').isVisible(), true);
+    await page.getByRole('button', { name: '테스트 계좌 복사' }).click();
+    assert.equal(await page.evaluate(() => window.__copiedAddress), '123-456-789');
     assert.match(await page.title(), /진영/);
     assert.match(await page.locator('meta[name=description]').getAttribute('content'), /예식 날짜 테스트/);
     assert.equal(await page.getByRole('button', { name: '썸네일', exact: true }).count(), 0);
