@@ -8,7 +8,7 @@ import styles from "./PhotoBook.module.css";
 
 const PAGE_SIZE = 6;
 
-export default function PhotoBook({ media = [], displayMode = "gallery" }: { media?: InvitationMedia[]; displayMode?: "gallery" | "thumbnail" }) {
+export default function PhotoBook({ media = [], displayMode = "gallery", title = "PHOTO BOOK", empty = "사진을 준비하고 있습니다." }: { media?: InvitationMedia[]; displayMode?: "gallery" | "thumbnail"; title?: string; empty?: string }) {
   const photos = media;
   const pages = Math.ceil(photos.length / PAGE_SIZE);
   const [page, setPage] = useState(0);
@@ -33,7 +33,7 @@ export default function PhotoBook({ media = [], displayMode = "gallery" }: { med
 
   return (
     <section className={styles.book} aria-labelledby="photo-book-title">
-      <h2 id="photo-book-title">PHOTO BOOK</h2>
+      <h2 id="photo-book-title">{title}</h2>
       {photos.length > 0 ? <>
         {thumbnails ? <>
           <div className={styles.mainPhoto} onPointerDown={event => { pointerStart.current = event.clientX; suppressClick.current = false; }} onPointerUp={event => {
@@ -52,7 +52,7 @@ export default function PhotoBook({ media = [], displayMode = "gallery" }: { med
           </nav>
           <PhotoBookPage photos={photos.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE)} thumbnail={false} onSelect={(index) => setSelected(currentPage * PAGE_SIZE + index)} />
         </>}
-      </> : <p className={styles.empty}>사진을 준비하고 있습니다.</p>}
+      </> : <p className={styles.empty}>{empty}</p>}
       <dialog ref={dialog} className={styles.dialog} onClose={() => setSelected(null)} onClick={(event) => { if (event.target === event.currentTarget) dialog.current?.close(); }} onKeyDown={(event) => { if (event.key === "ArrowLeft") changePhoto(-1); if (event.key === "ArrowRight") changePhoto(1); }} aria-label="사진 크게 보기">
         {selectedPhoto && <div className={styles.viewer}>
           <button className={styles.close} type="button" onClick={() => dialog.current?.close()} aria-label="사진 닫기">×</button>

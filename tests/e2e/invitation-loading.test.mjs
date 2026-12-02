@@ -50,7 +50,7 @@ test('invitation remains hidden until the photo and initial component data finis
     await page.goto(origin, { waitUntil: 'domcontentloaded' });
     const loader = page.locator('[class*=InvitationLoading_overlay]');
     const dots = page.locator('[class*=InvitationLoading_loadingDots]');
-    const writing = page.locator('[class*=InvitationLoading_writing]');
+    const writing = page.locator('canvas[class*=InvitationLoading_writing]');
     const status = page.locator('[class*=InvitationLoading_screenReaderStatus]');
     const envelope = page.locator('[class*=InvitationLoading_envelope]');
     assert.equal(await loader.isVisible(), true);
@@ -73,9 +73,9 @@ test('invitation remains hidden until the photo and initial component data finis
     const dotsBounds = await dots.boundingBox();
     assert.ok(Math.abs(writingBounds.y - envelopeBounds.y - envelopeBounds.width * 350 / 418) < 1, 'writing must use original envelope SVG coordinates');
     assert.ok(Math.abs(dotsBounds.y - envelopeBounds.y - envelopeBounds.width * 1.125) < 1, 'loading dots must be below the writing');
-    const initialOffset = await writing.locator('#brush-0').evaluate(node => getComputedStyle(node).strokeDashoffset);
+    const initialFrame = await writing.evaluate(node => node.toDataURL());
     await page.waitForTimeout(200);
-    assert.notEqual(await writing.locator('#brush-0').evaluate(node => getComputedStyle(node).strokeDashoffset), initialOffset, 'brush should advance');
+    assert.notEqual(await writing.evaluate(node => node.toDataURL()), initialFrame, 'brush should advance');
     releaseData();
     await page.waitForTimeout(250);
     assert.equal(await loader.isVisible(), true);
