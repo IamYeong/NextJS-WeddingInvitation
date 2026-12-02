@@ -3,7 +3,7 @@ import styles from "./InvitationLoading.module.css";
 
 export default function HandwritingPaths({ ref }: { ref: RefObject<SVGSVGElement | null> }) {
   return (
-    <svg viewBox="0 350 418 120" ref={ref} className={styles.writing} aria-hidden="true">
+    <svg viewBox="0 350 418 120" ref={ref} className={styles.writingSource} aria-hidden="true">
       <defs >
         <clipPath id="gate-clip-2">
           <rect x="302" y="369" width="11" height="12" />
