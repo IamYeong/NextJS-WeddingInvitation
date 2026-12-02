@@ -14,6 +14,7 @@ type Props = {
   date: string;
   venue: string;
   contactHref?: string;
+  contactLabel?: string;
   mode: LetterMode;
   onModeChange: (mode: LetterMode) => void;
 };
@@ -26,7 +27,7 @@ function Portrait({ label, person }: { label: string; person: Person }) {
   </div>;
 }
 
-export default function Invitation({ title = "Invitation", groom, bride, message, handwrittenMessage, date, venue, contactHref, mode, onModeChange }: Props) {
+export default function Invitation({ title = "Invitation", groom, bride, message, handwrittenMessage, date, venue, contactHref, contactLabel = "축하 연락하기", mode, onModeChange }: Props) {
   const contactDialog = useRef<HTMLDialogElement>(null);
   return <section className={styles.invitation} aria-labelledby="papillon-invitation-title">
     <LetterModeToggle mode={mode} onChange={onModeChange} />
@@ -44,8 +45,8 @@ export default function Invitation({ title = "Invitation", groom, bride, message
     </div>
     <div className={styles.divider} />
     <p className={styles.details}>{date}<br />{venue}</p>
-    {contactHref ? <a className={styles.contact} href={contactHref}>축하 연락하기</a> : <>
-      <button className={styles.contact} type="button" onClick={() => contactDialog.current?.showModal()}>축하 연락하기</button>
+    {contactHref ? <a className={styles.contact} href={contactHref}>{contactLabel}</a> : <>
+      <button className={styles.contact} type="button" onClick={() => contactDialog.current?.showModal()}>{contactLabel}</button>
       <ContactDialog dialog={contactDialog} />
     </>}
   </section>;
