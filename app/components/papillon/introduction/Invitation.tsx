@@ -7,6 +7,8 @@ import styles from "./Invitation.module.css";
 
 type Props = {
   title?: string;
+  groomLabel?: string;
+  brideLabel?: string;
   groom: Person;
   bride: Person;
   message: string;
@@ -27,7 +29,7 @@ function Portrait({ label, person }: { label: string; person: Person }) {
   </div>;
 }
 
-export default function Invitation({ title = "Invitation", groom, bride, message, handwrittenMessage, date, venue, contactHref, contactLabel = "축하 연락하기", mode, onModeChange }: Props) {
+export default function Invitation({ title = "Invitation", groomLabel = "Groom", brideLabel = "Bride", groom, bride, message, handwrittenMessage, date, venue, contactHref, contactLabel = "축하 연락하기", mode, onModeChange }: Props) {
   const contactDialog = useRef<HTMLDialogElement>(null);
   return <section className={styles.invitation} aria-labelledby="papillon-invitation-title">
     <LetterModeToggle mode={mode} onChange={onModeChange} />
@@ -36,8 +38,8 @@ export default function Invitation({ title = "Invitation", groom, bride, message
       ? <VisualMedia {...handwrittenMessage} className={styles.handwriting} />
       : <p className={styles.message}>{message}</p>}
     <div className={styles.portraits}>
-      <Portrait label="Groom" person={groom} />
-      <Portrait label="Bride" person={bride} />
+      <Portrait label={groomLabel} person={groom} />
+      <Portrait label={brideLabel} person={bride} />
     </div>
     <div className={styles.family}>
       {[groom, bride].map((person, index) => person.familyDescription &&
