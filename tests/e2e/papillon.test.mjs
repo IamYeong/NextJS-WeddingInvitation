@@ -105,8 +105,7 @@ test('Papillon assets, interactions and isolated administrator workflow', { time
     await page.setViewportSize({ width: 390, height: 844 });
     await page.evaluate(() => scrollTo(0, 0));
     await page.waitForTimeout(100);
-    const envelopeAtTop = await envelope.boundingBox();
-    assert.ok(envelopeAtTop.height >= 3 * 844 - 1, 'envelope clipping area extends well below the viewport');
+    assert.equal(await envelope.evaluate(e => getComputedStyle(e).overflow), 'visible', 'the extended envelope is not clipped by its positioning container');
     await page.evaluate(() => scrollTo(0, 200));
     await page.waitForFunction(() => {
       const shape = document.querySelector('[class*=Cover_envelopeViewport]')?.firstElementChild;
