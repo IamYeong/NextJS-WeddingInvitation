@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { naverWeddingMapStrings } from "@/app/content/strings";
 import styles from "./InvitationLoading.module.css";
@@ -68,7 +68,24 @@ async function loadInitialResources(root: HTMLElement, images: string[]): Promis
 
 export default function InvitationLoading({ images, children }: { images: string[]; children: ReactNode }) {
   const content = useRef<HTMLDivElement>(null);
+  const overlay = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  useLayoutEffect(() => {
+    if (status === "ready") return;
+    const root = document.documentElement;
+    const previousOverflow = root.style.overflow;
+    const previousOverscrollBehavior = root.style.overscrollBehavior;
+    root.style.overflow = "hidden";
+    root.style.overscrollBehavior = "none";
+    const element = overlay.current;
+    const preventTouchScroll = (event: TouchEvent) => event.preventDefault();
+    element?.addEventListener("touchmove", preventTouchScroll, { passive: false });
+    return () => {
+      root.style.overflow = previousOverflow;
+      root.style.overscrollBehavior = previousOverscrollBehavior;
+      element?.removeEventListener("touchmove", preventTouchScroll);
+    };
+  }, [status]);
   useEffect(() => {
     let cancelled = false;
     const root = content.current;
@@ -83,7 +100,7 @@ export default function InvitationLoading({ images, children }: { images: string
   return <>
     <div className={styles.screenReaderStatus} role="status" aria-live="polite">{status === "loading" ? "청첩장을 불러오는 중입니다." : status === "ready" ? "청첩장 로딩이 완료되었습니다." : ""}</div>
     <div ref={content} className={status === "ready" ? undefined : styles.hidden} inert={status !== "ready"} aria-hidden={status !== "ready"}>{children}</div>
-    {status !== "ready" && <div className={styles.overlay} role={status === "error" ? "alert" : undefined}>
+    {status !== "ready" && <div ref={overlay} className={styles.overlay} role={status === "error" ? "alert" : undefined}>
       {status === "error" ? <><p>일부 사진이나 정보를 불러오지 못했어요.</p><button type="button" onClick={() => window.location.reload()}>다시 시도</button><button type="button" onClick={() => setStatus("ready")}>불러온 내용 보기</button></> : <div className={styles.loadingScene} aria-hidden="true"><div className={styles.envelope}><Handwriting /><span className={styles.loadingDots}><span /><span /><span /></span></div></div>}
     </div>}
   </>;
