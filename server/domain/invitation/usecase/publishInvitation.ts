@@ -1,4 +1,5 @@
 import type { Invitation, InvitationSection } from "../entity/Invitation";
+import { isValidSectionText } from "../entity/sectionText.ts";
 import type { InvitationRepository } from "../repository/InvitationRepository";
 
 export function createPublishInvitation(repository: InvitationRepository) {
@@ -10,6 +11,7 @@ export function createPublishInvitation(repository: InvitationRepository) {
         throw new Error("섹션 구성이 올바르지 않습니다.");
       }
       ids.add(section.id);
+      if (section.text !== undefined && !isValidSectionText(section.component, section.text)) throw new Error("섹션 문구가 올바르지 않습니다.");
       if (section.displayMode !== undefined && !(
         (["invitation", "letters"].includes(section.component) && ["handwriting", "text"].includes(section.displayMode)) ||
         (section.component === "photo-book" && ["gallery", "thumbnail"].includes(section.displayMode))

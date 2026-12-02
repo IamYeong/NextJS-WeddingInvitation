@@ -38,3 +38,20 @@ test('rejects occupied foreign data and separator columns without overwriting', 
     await assert.rejects(new SheetsInvitationRepository(client).publish({ updatedAt: 'x', sections: [{ id: 'a', component: 'cover', media: [] }] }));
   }
 });
+
+test('section text survives publish, reload and subsequent reorder with existing settings', async () => {
+  const client = fake(); const repo = new SheetsInvitationRepository(client);
+  const data = { updatedAt: 'x', sections: [
+    { id: 'a', component: 'invitation', media: [], displayMode: 'text', text: { groomName: '진영', message: '첫 줄\n둘째 줄', brideName: '' } },
+    { id: 'b', component: 'information', media: [], text: { shuttleTime: '오전 10:00' } },
+  ] };
+  await repo.publish(data);
+  assert.deepEqual(await repo.getPublished(), data);
+  await repo.publish({ ...data, sections: [data.sections[1], data.sections[0]] });
+  assert.deepEqual((await repo.getPublished()).sections, [data.sections[1], data.sections[0]]);
+});
+test('invalid section text is rejected instead of accepting unknown keys', async () => {
+  const client = fake(); const repo = new SheetsInvitationRepository(client);
+  await assert.rejects(repo.publish({ updatedAt: 'x', sections: [{ id: 'a', component: 'cover', media: [], text: { unfamiliar: 'x' } }] }), /문구/);
+  assert.deepEqual(client.rows(), []);
+});

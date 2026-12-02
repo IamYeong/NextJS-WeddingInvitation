@@ -9,7 +9,7 @@ const groups: { title: string; roles: FamilyRole[] }[] = [
   { title: "신부측 계좌번호", roles: ["bride", "brideFather", "brideMother"] },
 ];
 
-export default function WeddingGift() {
+export default function WeddingGift({ title = "Wedding Gift", groomTitle = "신랑측 계좌번호", brideTitle = "신부측 계좌번호", copyLabel = "계좌 복사" }: { title?: string; groomTitle?: string; brideTitle?: string; copyLabel?: string }) {
   const [accounts, setAccounts] = useState<FamilyAccount[]>([]);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [notice, setNotice] = useState("");
@@ -27,7 +27,7 @@ export default function WeddingGift() {
     catch { setNotice("복사하지 못했어요. 계좌번호를 길게 눌러 복사해주세요."); }
   }
   return <section className={styles.section} aria-labelledby="papillon-gift-title" data-initial-status={status}>
-    <h2 id="papillon-gift-title">Wedding Gift</h2>
+    <h2 id="papillon-gift-title">{title}</h2>
     <div className={styles.groups} aria-busy={status === "loading"}>
       {status === "loading" && <p role="status">계좌 정보를 불러오고 있어요.</p>}
       {status === "error" && <p>계좌 정보를 불러오지 못했어요. <button onClick={() => { setStatus("loading"); setAttempt(value => value + 1); }}>다시 시도</button></p>}
@@ -35,10 +35,10 @@ export default function WeddingGift() {
       {status === "ready" && groups.map(group => {
         const members = group.roles.flatMap(role => accounts.filter(account => account.role === role));
         if (!members.length) return null;
-        return <details key={group.title}><summary>{group.title}<span className={styles.chevron} aria-hidden="true" /></summary>
+        return <details key={group.title}><summary>{group.roles[0] === "groom" ? groomTitle : brideTitle}<span className={styles.chevron} aria-hidden="true" /></summary>
           {members.map(account => <article className={styles.member} key={account.role}>
             <div><strong>{account.name}</strong><p>{account.bankName && `${account.bankName} `}{account.accountNumber || "계좌 정보를 준비하고 있어요."}</p></div>
-            {account.accountNumber && <button onClick={() => void copy(account)} aria-label={`${account.name} 계좌 복사`}>계좌 복사</button>}
+            {account.accountNumber && <button onClick={() => void copy(account)} aria-label={`${account.name} 계좌 복사`}>{copyLabel}</button>}
           </article>)}
         </details>;
       })}

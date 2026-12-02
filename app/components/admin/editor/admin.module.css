@@ -53,3 +53,8 @@
 .urlForm { display: grid; gap: 8px; margin: 16px 0; }
 .urlForm label { display: grid; gap: 4px; }
 .urlForm input, .urlForm select { width: 100%; min-height: 44px; padding: 8px; }
+
+.textFields { display: grid; gap: 12px; margin: 20px 0; padding: 16px; border: 1px solid #dedede; }
+.textField { display: grid; gap: 5px; font-size: 14px; }
+.textField input, .textField textarea { width: 100%; padding: 9px; border: 1px solid #ccc; border-radius: 4px; font: inherit; }
+.textField textarea { resize: vertical; }

@@ -9,6 +9,7 @@ export type InvitationSection = {
   id: string;
   component: string;
   media: MediaReference[];
+  text?: Record<string, string>;
   displayMode?: "handwriting" | "text" | "gallery" | "thumbnail";
 };
 

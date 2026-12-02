@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import type { ComponentType } from "react";
 import type { EditorSection } from "./types";
+import { isValidSectionText } from "@/server/domain/invitation/entity/sectionText";
 import { defaultSections } from "@/app/components/invitation/defaultSections";
 import SectionList from "./SectionList";
 import SectionEditor from "./SectionEditor";
@@ -37,6 +38,7 @@ export default function AdminEditor({ Preview }: { Preview: ComponentType<{ sect
 
   async function publish() {
     if (!sections) return;
+    if (sections.some(section => section.text !== undefined && !isValidSectionText(section.component, section.text))) { setError("문구 또는 달력 날짜를 확인해 주세요. 날짜는 YYYY-MM-DD 형식이어야 합니다."); return; }
     setSaving(true); setError(""); setNotice("");
     try {
       const response = await fetch("/api/admin/layout/publish", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sections }) });

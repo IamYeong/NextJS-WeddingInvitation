@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import styles from "./Calendar.module.css";
 
-type Props = { year: number; month: number; day: number; groomName: string; brideName: string };
+type Props = { year: number; month: number; day: number; groomName: string; brideName: string; title?: string; countdownLabel?: string };
 const weekdays = ["S", "M", "T", "W", "T", "F", "S"];
 
 function daysUntil(year: number, month: number, day: number) {
@@ -14,7 +14,7 @@ function daysUntil(year: number, month: number, day: number) {
   return Math.round((Date.UTC(year, month - 1, day) - Date.UTC(part("year"), part("month") - 1, part("day"))) / 86400000);
 }
 
-export default function Calendar({ year, month, day, groomName, brideName }: Props) {
+export default function Calendar({ year, month, day, groomName, brideName, title = "WEDDING DAY", countdownLabel = "결혼식" }: Props) {
   const [remaining, setRemaining] = useState<number | null>(null);
   useEffect(() => {
     const update = () => setRemaining(daysUntil(year, month, day));
@@ -29,7 +29,7 @@ export default function Calendar({ year, month, day, groomName, brideName }: Pro
     return value > 0 && value <= count ? value : null;
   });
   return <section className={styles.calendar} aria-labelledby="papillon-calendar-title">
-    <h2 id="papillon-calendar-title">WEDDING DAY</h2>
+    <h2 id="papillon-calendar-title">{title}</h2>
     <p className={styles.month}>{month}</p>
     <table className={styles.grid} aria-label={`${year}년 ${month}월 예식 달력`}>
       <thead><tr>{weekdays.map((label, index) => <th key={index} scope="col">{label}</th>)}</tr></thead>
@@ -39,7 +39,7 @@ export default function Calendar({ year, month, day, groomName, brideName }: Pro
         </td>)}
       </tr>)}</tbody>
     </table>
-    <p className={styles.countdown}>{groomName} ♥ {brideName} 결혼식<br />
+    <p className={styles.countdown}>{groomName} ♥ {brideName} {countdownLabel}<br />
       <strong>{remaining === null ? "" : remaining > 0 ? `D-${remaining}` : remaining === 0 ? "D-DAY" : `D+${-remaining}`}</strong>
     </p>
   </section>;
