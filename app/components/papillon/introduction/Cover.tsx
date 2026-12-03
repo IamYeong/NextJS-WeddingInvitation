@@ -10,7 +10,7 @@ import { useCoverVariant } from "./CoverVariant";
 type Props = { groom: Person; bride: Person; photo?: Photo; date: string; venue: string };
 
 export default function Cover({ groom, bride, photo, date, venue }: Props) {
-  const variant = useCoverVariant();
+  const variant = useCoverVariant() ?? "v4";
   const envelope = useRef<HTMLDivElement>(null);
   const cover = useRef<HTMLElement>(null);
   useEffect(() => {

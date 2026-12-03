@@ -25,7 +25,7 @@ import styles from "./InvitationView.module.css";
 import InvitationLoading from "./loading/InvitationLoading";
 
 export default function InvitationView({ sections, couple, family, preview = false }: { sections: InvitationSection[]; couple: CoupleNames; family?: FamilyNames; preview?: boolean }) {
-  const coverVariant = useCoverVariant();
+  const coverVariant = useCoverVariant() ?? "v4";
   const [guestLetterMode, setGuestLetterMode] = useState<LetterMode | null>(null);
   const images = useMemo(() => sections.flatMap(section => section.media.filter(item => item.type === "image").map(item => item.url)), [sections]);
   const groomParents = family?.groomParents.join(" · ") ?? "";
