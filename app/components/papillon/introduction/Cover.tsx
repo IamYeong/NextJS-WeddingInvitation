@@ -5,12 +5,12 @@ import VisualMedia from "../media/VisualMedia";
 import { useEffect, useRef } from "react";
 import type { Person, Photo } from "./types";
 import styles from "./Cover.module.css";
-import { useCoverVariant } from "./CoverVariant";
+import type { CoverVariant } from "./CoverVariant";
 
 type Props = { groom: Person; bride: Person; photo?: Photo; date: string; venue: string };
 
 export default function Cover({ groom, bride, photo, date, venue }: Props) {
-  const variant = useCoverVariant() ?? "v4";
+  const variant = "v4" as CoverVariant;
   const envelope = useRef<HTMLDivElement>(null);
   const cover = useRef<HTMLElement>(null);
   useEffect(() => {

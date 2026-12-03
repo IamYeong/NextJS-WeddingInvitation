@@ -24,3 +24,6 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* Lock scrolling from the first rendered loading frame, before hydration. */
+html:has([data-invitation-loading]) { overflow: hidden; overscroll-behavior: none; }
