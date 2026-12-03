@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { naverWeddingMapStrings } from "@/app/content/strings";
 import styles from "./InvitationLoading.module.css";
 import Handwriting from "./Handwriting";
+import { useCoverVariant } from "@/app/components/papillon/introduction/CoverVariant";
 
 const MAX_WAIT_MS = 15000;
 
@@ -67,6 +68,7 @@ async function loadInitialResources(root: HTMLElement, images: string[]): Promis
 }
 
 export default function InvitationLoading({ images, children }: { images: string[]; children: ReactNode }) {
+  const variant = useCoverVariant();
   const content = useRef<HTMLDivElement>(null);
   const overlay = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
@@ -91,16 +93,18 @@ export default function InvitationLoading({ images, children }: { images: string
     const root = content.current;
     if (!root) return;
     let timeoutId: ReturnType<typeof setTimeout>;
+    let previewDelayId: ReturnType<typeof setTimeout> | undefined;
+    const previewDelay = variant && !window.matchMedia("(prefers-reduced-motion: reduce)").matches ? new Promise<void>(resolve => { previewDelayId = setTimeout(resolve, 7500); }) : Promise.resolve();
     const timeout = new Promise<never>((_, reject) => { timeoutId = setTimeout(() => reject(new Error("시간 초과")), MAX_WAIT_MS); });
-    Promise.race([loadInitialResources(root, images), timeout]).then(() => {
+    Promise.race([Promise.all([loadInitialResources(root, images), previewDelay]), timeout]).then(() => {
       if (!cancelled) setStatus("ready");
     }).catch(() => { if (!cancelled) setStatus("error"); }).finally(() => clearTimeout(timeoutId));
-    return () => { cancelled = true; clearTimeout(timeoutId); };
-  }, [images]);
+    return () => { cancelled = true; clearTimeout(timeoutId); clearTimeout(previewDelayId); };
+  }, [images, variant]);
   return <>
     <div className={styles.screenReaderStatus} role="status" aria-live="polite">{status === "loading" ? "청첩장을 불러오는 중입니다." : status === "ready" ? "청첩장 로딩이 완료되었습니다." : ""}</div>
     <div ref={content} className={status === "ready" ? undefined : styles.hidden} inert={status !== "ready"} aria-hidden={status !== "ready"}>{children}</div>
-    {status !== "ready" && <div ref={overlay} className={styles.overlay} role={status === "error" ? "alert" : undefined}>
+    {status !== "ready" && <div ref={overlay} data-invitation-loading="" className={styles.overlay} role={status === "error" ? "alert" : undefined}>
       {status === "error" ? <><p>일부 사진이나 정보를 불러오지 못했어요.</p><button type="button" onClick={() => window.location.reload()}>다시 시도</button><button type="button" onClick={() => setStatus("ready")}>불러온 내용 보기</button></> : <div className={styles.loadingScene} aria-hidden="true"><div className={styles.envelope}><Handwriting /><span className={styles.loadingDots}><span /><span /><span /></span></div></div>}
     </div>}
   </>;

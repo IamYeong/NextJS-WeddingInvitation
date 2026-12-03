@@ -23,6 +23,7 @@ test('comparison routes show the same envelope and return on reverse scroll', { 
       try {
         for (const variant of ['v1', 'v2', 'v3', 'v4']) {
           const page = await browser.newPage({ viewport: { width: 390, height: 844 }, ...(name === 'firefox' ? {} : { isMobile: true, hasTouch: true }) });
+          await page.emulateMedia({ reducedMotion: 'reduce' });
           await page.route('**/*', route => new URL(route.request().url()).origin === root ? route.continue() : route.abort());
           await page.goto(`${root}/${variant}`, { waitUntil: 'domcontentloaded' });
           const button = page.getByRole('button', { name: '불러온 내용 보기' });
@@ -30,7 +31,7 @@ test('comparison routes show the same envelope and return on reverse scroll', { 
           if (await button.isVisible()) await button.click();
           await page.locator('[class*=InvitationLoading_overlay]').waitFor({ state: 'detached' });
           await page.evaluate(() => { const extra = document.createElement('div'); extra.style.height = '3000px'; document.body.append(extra); window.scrollTo(0, 0); });
-          const shape = page.locator(`[data-variant="${variant}"] > div`);
+          const shape = page.locator('[data-variant="v4"] > div');
           const positions = [];
           for (const scroll of [0, 100, 200, 650, 200, 0]) {
             await page.evaluate(y => window.scrollTo(0, y), scroll);
