@@ -1,8 +1,3 @@
-import Home, { generateMetadata as homeMetadata } from "../page";
-import { CoverVariantProvider } from "@/app/components/papillon/introduction/CoverVariant";
+import HandwritingPreview from "@/app/components/invitation/handwriting-preview/HandwritingPreview";
 
-export const generateMetadata = homeMetadata;
-
-export default function VariantPage() {
-  return <CoverVariantProvider variant="v3"><Home /></CoverVariantProvider>;
-}
+export default function Page() { return <HandwritingPreview variant="v3" />; }
