@@ -23,7 +23,7 @@ import type { InvitationSection } from "@/server/domain/invitation/entity/Invita
 import styles from "./InvitationView.module.css";
 import InvitationLoading from "./loading/InvitationLoading";
 
-export default function InvitationView({ sections, couple, family, preview = false }: { sections: InvitationSection[]; couple: CoupleNames; family?: FamilyNames; preview?: boolean }) {
+export default function InvitationView({ sections, couple, family, preview = false, writingDurationMs }: { sections: InvitationSection[]; couple: CoupleNames; family?: FamilyNames; preview?: boolean; writingDurationMs?: number }) {
   const [guestLetterMode, setGuestLetterMode] = useState<LetterMode | null>(null);
   const images = useMemo(() => sections.flatMap(section => section.media.filter(item => item.type === "image").map(item => item.url)), [sections]);
   const groomParents = family?.groomParents.join(" · ") ?? "";
@@ -61,5 +61,5 @@ export default function InvitationView({ sections, couple, family, preview = fal
     };
     return <div key={section.id}>{nodes[section.component] ?? null}</div>;
   })}</div>;
-  return preview ? page : <InvitationLoading images={images}>{page}</InvitationLoading>;
+  return preview ? page : <InvitationLoading images={images} writingDurationMs={writingDurationMs}>{page}</InvitationLoading>;
 }

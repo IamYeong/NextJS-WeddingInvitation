@@ -55,3 +55,14 @@ test('invalid section text is rejected instead of accepting unknown keys', async
   await assert.rejects(repo.publish({ updatedAt: 'x', sections: [{ id: 'a', component: 'cover', media: [], text: { unfamiliar: 'x' } }] }), /문구/);
   assert.deepEqual(client.rows(), []);
 });
+
+test('loading speed survives publication and rejects invalid settings', async () => {
+  const client = fake();
+  const repo = new SheetsInvitationRepository(client);
+  const data = { updatedAt: 'x', writingDurationMs: 4500, sections: [{ id: 'a', component: 'cover', media: [] }] };
+  await repo.publish(data);
+  assert.deepEqual(await repo.getPublished(), data);
+  assert.deepEqual(client.options()[1], ['', '__loading__', 'writing_duration_ms', '4500']);
+  await assert.rejects(repo.publish({ ...data, writingDurationMs: 200 }), /속도/);
+  assert.deepEqual(await repo.getPublished(), data);
+});

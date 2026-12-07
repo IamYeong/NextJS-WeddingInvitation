@@ -1,13 +1,15 @@
 import type { Invitation, InvitationSection } from "../entity/Invitation";
 import { isValidSectionText } from "../entity/sectionText.ts";
+import { isValidWritingDuration } from "../entity/LoadingSettings.ts";
 import type { InvitationRepository } from "../repository/InvitationRepository";
 
 export function createPublishInvitation(repository: InvitationRepository) {
-  return async (sections: InvitationSection[]): Promise<Invitation> => {
+  return async (sections: InvitationSection[], writingDurationMs?: number): Promise<Invitation> => {
     if (!Array.isArray(sections) || sections.length === 0) throw new Error("섹션이 필요합니다.");
+    if (writingDurationMs !== undefined && !isValidWritingDuration(writingDurationMs)) throw new Error("로딩 속도가 올바르지 않습니다.");
     const ids = new Set<string>();
     for (const section of sections) {
-      if (!section.id || !section.component || ids.has(section.id) || !Array.isArray(section.media)) {
+      if (!section.id || section.id === "__loading__" || !section.component || ids.has(section.id) || !Array.isArray(section.media)) {
         throw new Error("섹션 구성이 올바르지 않습니다.");
       }
       ids.add(section.id);
@@ -22,7 +24,7 @@ export function createPublishInvitation(repository: InvitationRepository) {
         }
       }
     }
-    const invitation = { sections, updatedAt: new Date().toISOString() };
+    const invitation = { sections, ...(writingDurationMs === undefined ? {} : { writingDurationMs }), updatedAt: new Date().toISOString() };
     await repository.publish(invitation);
     return invitation;
   };

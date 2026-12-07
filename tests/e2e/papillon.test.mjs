@@ -190,6 +190,8 @@ test('Papillon assets, interactions and isolated administrator workflow', { time
     await page.getByLabel('표시 형식').selectOption('text');
     await page.getByRole('button', { name: '포토북', exact: true }).click();
     await page.getByLabel('표시 형식').selectOption('thumbnail');
+    await page.locator('#writing-duration').fill('4500');
+    assert.equal(await page.getByText('글씨 쓰는 속도: 4.5초').isVisible(), true);
     await page.getByRole('button', { name: '적용', exact: true }).click();
     await page.getByText('청첩장에 적용했습니다.').waitFor();
     await page.goto(origin, { waitUntil: 'load' });
@@ -244,6 +246,7 @@ test('Papillon assets, interactions and isolated administrator workflow', { time
     await page.getByText('청첩장에 적용했습니다.').waitFor();
     const response = await page.request.get(`${origin}/api/admin/layout`);
     const data = await response.json();
+    assert.equal(data.writingDurationMs, 4500);
     assert.equal(data.sections[0].component, 'invitation');
     assert.equal(data.sections.find(section => section.component === 'photo-book').media[5].alt, '테스트 사진');
     await page.getByRole('button', { name: '초대의 글과 프로필', exact: true }).click();

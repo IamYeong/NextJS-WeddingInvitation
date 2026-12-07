@@ -15,6 +15,7 @@ export type InvitationSection = {
 
 export type Invitation = {
   sections: InvitationSection[];
+  writingDurationMs?: number;
   updatedAt: string;
 };
 

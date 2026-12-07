@@ -182,7 +182,7 @@ function drawBrush(context: CanvasRenderingContext2D, brush: Brush, index: numbe
   context.restore();
 }
 
-export default function Handwriting() {
+export default function Handwriting({ durationMs = WRITING_DURATION_MS }: { durationMs?: number }) {
   const variant = useCoverVariant();
   const sourceRef = useRef<SVGSVGElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -192,7 +192,7 @@ export default function Handwriting() {
     const canvas = canvasRef.current;
     const context = canvas?.getContext("2d");
     if (!svg || !canvas || !context) return;
-    const version = variant ? Number(variant.slice(1)) : 0;
+    const version = variant ? Number(variant.slice(1)) : 42;
     const refine = version >= 2;
     const smoothing = version === 4 ? 2 : (version === 3 || (version >= 6 && version % 2 === 0) || version >= 19) ? 1 : 0;
     const protectNextLetter = version === 5 || version === 6 || version >= 15;
@@ -247,6 +247,13 @@ export default function Handwriting() {
         // Gate timings track stroke distance even when the middle path is shortened.
         const originalDistance = Math.max(0, pathTime / pathDuration * totalLength + (index >= 2 ? removedWordLength : 0) + (index >= 1 ? removedWLength : 0));
         const gateTime = originalDistance / originalLength * WRITING_DURATION_MS;
+        context!.save();
+        if (refine && index === 1) {
+          const outsideDot = new Path2D();
+          outsideDot.rect(0, 350, 418, 120);
+          outsideDot.rect(190, 399, 10, 8);
+          context!.clip(outsideDot, "evenodd");
+        }
         if (distance > 0 && protectEachGlyph && (index === 1 || index === 3)) {
           const starts = index === 1 ? letterStarts : [0, 81];
           const outlines = index === 1 ? wordOutlines : ayOutlines;
@@ -283,6 +290,7 @@ export default function Handwriting() {
             : -1;
           drawBrush(context!, brush, index, distance, gateTime, smoothing, currentLetter >= 0 ? revealedWordOutlines[currentLetter] : brush.outline, protectWCrossing, extendedWGate, unifiedCrossings, broadWGate, tunedWGate, wCorridor, version >= 25, version >= 27, wEnd, wRelease, version >= 35, version >= 41);
         }
+        context!.restore();
         remaining -= brush.length;
       });
       if (refine && time > dotAt) {
@@ -302,7 +310,7 @@ export default function Handwriting() {
 
     function tick(now: number) {
       if (!lastTime) lastTime = now;
-      elapsed = Math.min(WRITING_DURATION_MS, elapsed + Math.min(80, Math.max(0, now - lastTime)));
+      elapsed = Math.min(WRITING_DURATION_MS, elapsed + Math.min(80, Math.max(0, now - lastTime)) * WRITING_DURATION_MS / durationMs);
       lastTime = now;
       advance(elapsed);
       if (elapsed < WRITING_DURATION_MS) {
@@ -325,7 +333,7 @@ export default function Handwriting() {
       cancelAnimationFrame(frame);
       clearTimeout(timer);
     };
-  }, [variant]);
+  }, [variant, durationMs]);
 
   return <><HandwritingPaths ref={sourceRef} /><canvas ref={canvasRef} className={styles.writing} width={418 * CANVAS_SCALE} height={120 * CANVAS_SCALE} aria-hidden="true" /></>;
 }
