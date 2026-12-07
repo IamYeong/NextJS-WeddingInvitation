@@ -5,7 +5,7 @@ import VisualMedia from "../media/VisualMedia";
 import { useEffect, useRef } from "react";
 import type { Person, Photo } from "./types";
 import styles from "./Cover.module.css";
-import type { CoverVariant } from "./CoverVariant";
+type CoverVariant = "v1" | "v2" | "v3" | "v4";
 
 type Props = { groom: Person; bride: Person; photo?: Photo; date: string; venue: string };
 

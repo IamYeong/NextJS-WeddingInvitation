@@ -5,7 +5,6 @@ import type { ReactNode } from "react";
 import { naverWeddingMapStrings } from "@/app/content/strings";
 import styles from "./InvitationLoading.module.css";
 import Handwriting from "./Handwriting";
-import { useCoverVariant } from "@/app/components/papillon/introduction/CoverVariant";
 
 const MAX_WAIT_MS = 15000;
 
@@ -68,7 +67,6 @@ async function loadInitialResources(root: HTMLElement, images: string[]): Promis
 }
 
 export default function InvitationLoading({ images, children, writingDurationMs }: { images: string[]; children: ReactNode; writingDurationMs?: number }) {
-  const variant = useCoverVariant();
   const content = useRef<HTMLDivElement>(null);
   const overlay = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
@@ -93,14 +91,12 @@ export default function InvitationLoading({ images, children, writingDurationMs 
     const root = content.current;
     if (!root) return;
     let timeoutId: ReturnType<typeof setTimeout>;
-    let previewDelayId: ReturnType<typeof setTimeout> | undefined;
-    const previewDelay = variant && !window.matchMedia("(prefers-reduced-motion: reduce)").matches ? new Promise<void>(resolve => { previewDelayId = setTimeout(resolve, 7500); }) : Promise.resolve();
     const timeout = new Promise<never>((_, reject) => { timeoutId = setTimeout(() => reject(new Error("시간 초과")), MAX_WAIT_MS); });
-    Promise.race([Promise.all([loadInitialResources(root, images), previewDelay]), timeout]).then(() => {
+    Promise.race([loadInitialResources(root, images), timeout]).then(() => {
       if (!cancelled) setStatus("ready");
     }).catch(() => { if (!cancelled) setStatus("error"); }).finally(() => clearTimeout(timeoutId));
-    return () => { cancelled = true; clearTimeout(timeoutId); clearTimeout(previewDelayId); };
-  }, [images, variant]);
+    return () => { cancelled = true; clearTimeout(timeoutId); };
+  }, [images]);
   return <>
     <div className={styles.screenReaderStatus} role="status" aria-live="polite">{status === "loading" ? "청첩장을 불러오는 중입니다." : status === "ready" ? "청첩장 로딩이 완료되었습니다." : ""}</div>
     <div ref={content} className={status === "ready" ? undefined : styles.hidden} inert={status !== "ready"} aria-hidden={status !== "ready"}>{children}</div>
