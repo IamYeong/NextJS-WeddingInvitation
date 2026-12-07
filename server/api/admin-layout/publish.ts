@@ -1,3 +1,4 @@
+import { isValidWritingDuration } from "@/server/domain/invitation/entity/LoadingSettings";
 import { getAdminAuthService } from "@/server/data/adminComposition";
 import { getAdminSession } from "@/server/api/admin-auth/session";
 import { getInvitationRepository } from "@/server/api/invitation/repository";
@@ -14,10 +15,15 @@ export async function publishLayout(request: Request) {
   if (!await getAdminSession()) return Response.json({ message: "관리자 로그인이 필요합니다." }, { status: 401 });
   if (!getAdminAuthService().isTrustedOrigin(request.headers.get("origin"))) return Response.json({ message: "요청이 거부되었습니다." }, { status: 403 });
   let sections: InvitationSection[];
+  let writingDurationMs: number | undefined;
   try {
     const data: unknown = await request.json();
     if (!data || typeof data !== "object" || !("sections" in data) || !Array.isArray(data.sections)) throw new Error();
     sections = data.sections as InvitationSection[];
+    if ("writingDurationMs" in data) {
+      if (!isValidWritingDuration(data.writingDurationMs)) throw new Error();
+      writingDurationMs = data.writingDurationMs as number;
+    }
     const components = new Set<string>();
     for (const item of sections) {
       const definition = sectionCatalog[item.component];
@@ -45,7 +51,7 @@ export async function publishLayout(request: Request) {
     if (sections.some(section => section.media.some(media => !existingUrls.has(media.url) && !bundled.test(media.url) && !(media.id.startsWith("public-url:") && isPublicMediaUrl(media.url)) && !(validatedDriveIds.has(media.id) && media.url === driveImageUrl(media.id))))) {
       return Response.json({ message: "Drive 미디어의 공개 저장소 연결이 완료되지 않았습니다." }, { status: 503 });
     }
-    const result = await createPublishInvitation(repository)(sections);
+    const result = await createPublishInvitation(repository)(sections, writingDurationMs ?? existing?.writingDurationMs);
     return Response.json(result, { headers: { "Cache-Control": "no-store" } });
   } catch { return Response.json({ message: "청첩장을 적용하지 못했습니다." }, { status: 503 }); }
 }

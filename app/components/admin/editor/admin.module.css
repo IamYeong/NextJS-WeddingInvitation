@@ -58,3 +58,9 @@
 .textField { display: grid; gap: 5px; font-size: 14px; }
 .textField input, .textField textarea { width: 100%; padding: 9px; border: 1px solid #ccc; border-radius: 4px; font: inherit; }
 .textField textarea { resize: vertical; }
+
+.loadingSettings { margin: 1.5rem 0; padding: 1.25rem; border: 1px solid #ddd; border-radius: 0.75rem; background: #fff; }
+.loadingSettings h2 { margin: 0 0 1rem; font-size: 1.1rem; }
+.loadingSettings label { display: block; margin-bottom: 0.5rem; }
+.loadingSettings input { width: min(100%, 24rem); accent-color: #333; }
+.loadingSettings p { margin: 0.5rem 0 0; color: #666; font-size: 0.875rem; }
