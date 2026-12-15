@@ -293,6 +293,7 @@ test('Papillon assets, interactions and isolated administrator workflow', { time
     await context.route('**/api/admin/media', route => route.fulfill({ json: { items: [{ id: 'drive-video', name: 'Drive 영상 테스트', url: '/api/admin/media/drive-video/thumbnail', alt: 'Drive 영상 테스트', type: 'video', thumbnailUrl: null }], nextCursor: null } }));
     await page.getByRole('button', { name: '표지', exact: true }).click();
     await page.getByRole('button', { name: '표지 사진 교체', exact: true }).click();
+    await page.getByRole('button', { name: '목록 새로고침' }).click();
     await page.getByRole('button', { name: /Drive 영상 테스트/ }).click();
     const previewVideo = page.locator('[class*=admin_singlePreview] video[aria-label="Drive 영상 테스트"]');
     await previewVideo.waitFor();

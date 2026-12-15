@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from "react";
 import type { EditorMedia, MediaItem, MediaType } from "./types";
+import { fetchMediaPage, readMediaLibraryCache, writeMediaLibraryCache } from "./mediaLibraryCache";
 import styles from "./admin.module.css";
 
-type MediaPage = { items: MediaItem[]; nextCursor: string | null };
 
 export default function MediaPicker({ accepts, selected, max, onChange, onClose, replaceIndex }: {
   accepts: MediaType[];
@@ -14,42 +14,39 @@ export default function MediaPicker({ accepts, selected, max, onChange, onClose,
   onClose: () => void;
   replaceIndex?: number;
 }) {
-  const [items, setItems] = useState<MediaItem[]>([]);
-  const [cursor, setCursor] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [cached] = useState(readMediaLibraryCache);
+  const [items, setItems] = useState<MediaItem[]>(cached?.items ?? []);
+  const [cursor, setCursor] = useState<string | null>(cached?.nextCursor ?? null);
+  const [loading, setLoading] = useState(!cached);
   const [error, setError] = useState("");
 
   async function load(next?: string) {
     setLoading(true);
     setError("");
     try {
-      const query = next ? `?cursor=${encodeURIComponent(next)}` : "";
-      const response = await fetch(`/api/admin/media${query}`, { cache: "no-store" });
-      if (!response.ok) throw new Error("Drive 사진을 불러오지 못했습니다.");
-      const data = await response.json() as MediaPage;
-      if (!Array.isArray(data.items)) throw new Error("사진 목록 응답이 올바르지 않습니다.");
-      setItems((previous) => next ? [...previous, ...data.items] : data.items);
-      setCursor(data.nextCursor ?? null);
+      const page = await fetchMediaPage(next);
+      const combined = next ? [...items, ...page.items.filter(item => !items.some(existing => existing.id === item.id))] : page.items;
+      const result = { items: combined, nextCursor: page.nextCursor };
+      setItems(result.items);
+      setCursor(result.nextCursor);
+      writeMediaLibraryCache(result);
     } catch (cause) { setError(cause instanceof Error ? cause.message : "목록을 불러오지 못했습니다."); }
     finally { setLoading(false); }
   }
 
   useEffect(() => {
+    if (cached) return;
     const controller = new AbortController();
-    fetch("/api/admin/media", { cache: "no-store", signal: controller.signal })
-      .then((response) => {
-        if (!response.ok) throw new Error("Drive 사진을 불러오지 못했습니다.");
-        return response.json() as Promise<MediaPage>;
-      })
-      .then((data) => {
-        if (!Array.isArray(data.items)) throw new Error("사진 목록 응답이 올바르지 않습니다.");
-        setItems(data.items);
-        setCursor(data.nextCursor ?? null);
-      })
-      .catch((cause: unknown) => { if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : "목록을 불러오지 못했습니다."); })
-      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    fetchMediaPage(undefined, controller.signal).then(page => {
+      if (controller.signal.aborted) return;
+      setItems(page.items);
+      setCursor(page.nextCursor);
+      writeMediaLibraryCache(page);
+    }).catch((cause: unknown) => {
+      if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : "목록을 불러오지 못했습니다.");
+    }).finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
-  }, []);
+  }, [cached]);
 
   function toggle(item: MediaItem) {
     if (replaceIndex !== undefined) {
@@ -68,6 +65,7 @@ export default function MediaPicker({ accepts, selected, max, onChange, onClose,
 
   return <div className={styles.picker} role="region" aria-label="Drive 미디어 선택">
     <div className={styles.row}><h3>{replaceIndex === undefined ? "사진과 영상 선택" : "교체할 사진 선택"}</h3><button type="button" onClick={onClose}>닫기</button></div>
+    <button type="button" disabled={loading} onClick={() => void load()}>목록 새로고침</button>
     <p>{replaceIndex === undefined ? `선택 ${selected.length} / ${max} · ` : ""}{accepts.includes("video") ? "사진과 영상" : "사진"}</p>
     <div className={styles.mediaGrid}>{items.filter((item) => accepts.includes(item.type)).map((item) => {
       const active = replaceIndex === undefined ? selected.some((value) => value.id === item.id) : selected[replaceIndex]?.id === item.id;
