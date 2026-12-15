@@ -6,6 +6,7 @@ import type { EditorSection } from "./types";
 import { DEFAULT_WRITING_DURATION_MS, MIN_WRITING_DURATION_MS, MAX_WRITING_DURATION_MS, isValidWritingDuration } from "@/server/domain/invitation/entity/LoadingSettings";
 import { isValidSectionText } from "@/server/domain/invitation/entity/sectionText";
 import { defaultSections } from "@/app/components/invitation/defaultSections";
+import { clearMediaLibraryCache } from "./mediaLibraryCache";
 import SectionList from "./SectionList";
 import SectionEditor from "./SectionEditor";
 import styles from "./admin.module.css";
@@ -55,7 +56,7 @@ export default function AdminEditor({ Preview }: { Preview: ComponentType<{ sect
 
   const selected = sections?.find((section) => section.id === current);
   return <main className={styles.shell}>
-    <header className={styles.header}><div><p>WEDDING INVITATION</p><h1>청첩장 관리</h1></div><form action="/api/admin/auth/logout" method="post"><button type="submit">로그아웃</button></form></header>
+    <header className={styles.header}><div><p>WEDDING INVITATION</p><h1>청첩장 관리</h1></div><form action="/api/admin/auth/logout" method="post" onSubmit={clearMediaLibraryCache}><button type="submit">로그아웃</button></form></header>
     <p className={styles.intro}>섹션을 배치하고 사진을 선택해 두 분만의 청첩장을 완성해 주세요.</p>
     {error && <p role="alert" className={styles.error}>{error}</p>}
     {notice && <p role="status" className={styles.notice}>{notice}</p>}
