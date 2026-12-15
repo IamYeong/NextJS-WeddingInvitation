@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { DEFAULT_GALLERY_LAYOUT, MAX_GALLERY_ROWS, MAX_GALLERY_COLUMNS } from "@/server/domain/invitation/entity/galleryLayout";
 import { sectionText, sectionTextFields } from "@/server/domain/invitation/entity/sectionText";
 import { sectionCatalog } from "../../invitation/catalog";
 import type { EditorMedia, EditorSection } from "./types";
@@ -46,6 +47,12 @@ export default function SectionEditor({ section, onChange, onRemove }: {
         {section.component === "photo-book" ? <><option value="gallery">갤러리</option><option value="thumbnail">썸네일</option></> : <><option value="handwriting">손글씨</option><option value="text">텍스트</option></>}
       </select>
     </label>}
+    {section.component === "photo-book" && section.displayMode !== "thumbnail" && <fieldset className={styles.textFields}>
+      <legend>갤러리 페이지 배치</legend>
+      <label className={styles.textField}>행 수<select aria-label="갤러리 행 수" value={section.galleryLayout?.rows ?? DEFAULT_GALLERY_LAYOUT.rows} onChange={event => onChange({ ...section, galleryLayout: { ...(section.galleryLayout ?? DEFAULT_GALLERY_LAYOUT), rows: Number(event.target.value) } })}>{Array.from({ length: MAX_GALLERY_ROWS }, (_, index) => <option key={index + 1} value={index + 1}>{index + 1}행</option>)}</select></label>
+      <label className={styles.textField}>열 수<select aria-label="갤러리 열 수" value={section.galleryLayout?.columns ?? DEFAULT_GALLERY_LAYOUT.columns} onChange={event => onChange({ ...section, galleryLayout: { ...(section.galleryLayout ?? DEFAULT_GALLERY_LAYOUT), columns: Number(event.target.value) } })}>{Array.from({ length: MAX_GALLERY_COLUMNS }, (_, index) => <option key={index + 1} value={index + 1}>{index + 1}열</option>)}</select></label>
+      <p className={styles.hint}>한 페이지에 최대 {(section.galleryLayout?.rows ?? DEFAULT_GALLERY_LAYOUT.rows) * (section.galleryLayout?.columns ?? DEFAULT_GALLERY_LAYOUT.columns)}장의 사진과 영상이 표시됩니다.</p>
+    </fieldset>}
     {(sectionTextFields[section.component]?.length ?? 0) > 0 && <fieldset className={styles.textFields}>
       <legend>섹션 문구</legend>
       {sectionTextFields[section.component].map(field => <label key={field.key} className={styles.textField}>{field.label}

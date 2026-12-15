@@ -66,3 +66,13 @@ test('loading speed survives publication and rejects invalid settings', async ()
   await assert.rejects(repo.publish({ ...data, writingDurationMs: 200 }), /속도/);
   assert.deepEqual(await repo.getPublished(), data);
 });
+
+test('gallery rows and columns persist with media beyond the old 30 item limit', async () => {
+  const client = fake(); const repo = new SheetsInvitationRepository(client);
+  const data = { updatedAt: 'x', sections: [{ id: 'gallery', component: 'photo-book', galleryLayout: { rows: 4, columns: 3 }, media: Array.from({ length: 35 }, (_, i) => media(`photo-${i}`, `https://example.com/${i}`)) }] };
+  await repo.publish(data);
+  assert.deepEqual(await repo.getPublished(), data);
+  assert.ok(client.options().some(row => row[1] === 'gallery' && row[2] === 'gallery_layout'));
+  await assert.rejects(repo.publish({ ...data, sections: [{ ...data.sections[0], galleryLayout: { rows: 0, columns: 3 } }] }), /갤러리/);
+  assert.deepEqual(await repo.getPublished(), data);
+});
