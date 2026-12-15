@@ -1,3 +1,5 @@
+import type { GalleryLayout } from "./galleryLayout";
+
 export type MediaReference = {
   id: string;
   url: string;
@@ -10,6 +12,7 @@ export type InvitationSection = {
   component: string;
   media: MediaReference[];
   text?: Record<string, string>;
+  galleryLayout?: GalleryLayout;
   displayMode?: "handwriting" | "text" | "gallery" | "thumbnail";
 };
 

@@ -1,4 +1,5 @@
 import type { Invitation, InvitationSection } from "../entity/Invitation";
+import { isValidGalleryLayout } from "../entity/galleryLayout.ts";
 import { isValidSectionText } from "../entity/sectionText.ts";
 import { isValidWritingDuration } from "../entity/LoadingSettings.ts";
 import type { InvitationRepository } from "../repository/InvitationRepository";
@@ -13,6 +14,7 @@ export function createPublishInvitation(repository: InvitationRepository) {
         throw new Error("섹션 구성이 올바르지 않습니다.");
       }
       ids.add(section.id);
+      if (section.galleryLayout !== undefined && (section.component !== "photo-book" || !isValidGalleryLayout(section.galleryLayout))) throw new Error("갤러리 행과 열 설정이 올바르지 않습니다.");
       if (section.text !== undefined && !isValidSectionText(section.component, section.text)) throw new Error("섹션 문구가 올바르지 않습니다.");
       if (section.displayMode !== undefined && !(
         (["invitation", "letters"].includes(section.component) && ["handwriting", "text"].includes(section.displayMode)) ||

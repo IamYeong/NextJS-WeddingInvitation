@@ -1,4 +1,5 @@
 import type { Invitation, InvitationSection, MediaReference } from "@/server/domain/invitation/entity/Invitation";
+import { isValidGalleryLayout } from "../../../../domain/invitation/entity/galleryLayout.ts";
 import { isValidWritingDuration } from "../../../../domain/invitation/entity/LoadingSettings.ts";
 import { isValidSectionText } from "../../../../domain/invitation/entity/sectionText.ts";
 import type { InvitationRepository } from "@/server/domain/invitation/repository/InvitationRepository";
@@ -20,7 +21,7 @@ function checkOptionRows(rows: string[][]): void {
   if (rows.slice(1).some(row => {
     if (!row.slice(1, 4).some(Boolean)) return false;
     if (row[1] === LOADING_ID) return row[2] !== DURATION_OPTION || !/^\d+$/.test(row[3] ?? "") || !isValidWritingDuration(Number(row[3]));
-    return !row[1] || !(row[2] === "text" ? !!row[3] : row[2] === "display_mode" && ["handwriting", "text", "gallery", "thumbnail"].includes(row[3]));
+    return !row[1] || !(row[2] === "text" || row[2] === "gallery_layout" ? !!row[3] : row[2] === "display_mode" && ["handwriting", "text", "gallery", "thumbnail"].includes(row[3]));
   })) throw new Error("알 수 없는 설정을 덮어쓰지 않도록 저장을 중단했습니다.");
 }
 
@@ -83,6 +84,11 @@ export class SheetsInvitationRepository implements InvitationRepository {
         (entry.section.component === "photo-book" && ["gallery", "thumbnail"].includes(value))
       )) {
         entry.section.displayMode = value as InvitationSection["displayMode"];
+      } else if (option === "gallery_layout") {
+        let layout: unknown;
+        try { layout = JSON.parse(value); } catch { throw new Error("갤러리 행과 열 설정이 올바르지 않습니다."); }
+        if (entry.section.component !== "photo-book" || !isValidGalleryLayout(layout)) throw new Error("갤러리 행과 열 설정이 올바르지 않습니다.");
+        entry.section.galleryLayout = layout;
       } else if (option === "text") {
         let text: unknown;
         try { text = JSON.parse(value); } catch { throw new Error("섹션 문구가 올바르지 않습니다."); }
@@ -104,6 +110,7 @@ export class SheetsInvitationRepository implements InvitationRepository {
     checkOptionRows(options);
     if (invitation.writingDurationMs !== undefined && !isValidWritingDuration(invitation.writingDurationMs)) throw new Error("로딩 속도가 올바르지 않습니다.");
     if (invitation.sections.some(section => section.id === LOADING_ID)) throw new Error("예약된 섹션 ID입니다.");
+    if (invitation.sections.some(section => section.galleryLayout !== undefined && (section.component !== "photo-book" || !isValidGalleryLayout(section.galleryLayout)))) throw new Error("갤러리 행과 열 설정이 올바르지 않습니다.");
     if (invitation.sections.some(section => section.text !== undefined && !isValidSectionText(section.component, section.text))) throw new Error("섹션 문구가 올바르지 않습니다.");
     const media = invitation.sections.flatMap(section => section.media.map((item, index) => [section.id, item.id, item.url, item.type, item.alt, String(index)]));
     if (invitation.sections.length >= MAX_ROWS || media.length >= MAX_ROWS) throw new Error("database 시트의 청첩장 행 수 제한을 초과했습니다.");
@@ -111,6 +118,7 @@ export class SheetsInvitationRepository implements InvitationRepository {
     const rows = Array.from({ length: MAX_ROWS }, (_, index) => index === 0 ? HEADERS : [...(sections[index - 1] ?? ["", "", "", ""]), "", ...(media[index - 1] ?? ["", "", "", "", "", ""])]);
     const settings = invitation.sections.flatMap(section => [
       ...(section.displayMode ? [[section.id, "display_mode", section.displayMode]] : []),
+      ...(section.galleryLayout ? [[section.id, "gallery_layout", JSON.stringify(section.galleryLayout)]] : []),
       ...(section.text && Object.keys(section.text).length ? [[section.id, "text", JSON.stringify(section.text)]] : []),
     ]);
     if (invitation.writingDurationMs !== undefined) settings.push([LOADING_ID, DURATION_OPTION, String(invitation.writingDurationMs)]);

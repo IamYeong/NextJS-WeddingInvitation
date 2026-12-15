@@ -6,6 +6,7 @@ import { createPublishInvitation } from "@/server/domain/invitation/usecase/publ
 import { sectionCatalog } from "@/server/domain/invitation/entity/catalog";
 import { isPublicMediaUrl } from "@/server/domain/invitation/entity/publicMediaUrl";
 import type { InvitationSection } from "@/server/domain/invitation/entity/Invitation";
+import { isValidGalleryLayout } from "@/server/domain/invitation/entity/galleryLayout";
 import { isValidSectionText } from "@/server/domain/invitation/entity/sectionText";
 import { isValidDisplayMode } from "@/server/domain/invitation/entity/Invitation";
 import { checkDriveImage, checkDriveVideo } from "@/server/data/driveImageComposition";
@@ -28,6 +29,7 @@ export async function publishLayout(request: Request) {
     for (const item of sections) {
       const definition = sectionCatalog[item.component];
       if (!definition || components.has(item.component) || !Array.isArray(item.media) || item.media.length > definition.maxMedia) throw new Error();
+      if (item.galleryLayout !== undefined && (item.component !== "photo-book" || !isValidGalleryLayout(item.galleryLayout))) throw new Error();
       if (!isValidDisplayMode(item.component, item.displayMode) || (item.text !== undefined && !isValidSectionText(item.component, item.text))) throw new Error();
       components.add(item.component);
       if (item.media.some(media => !media || typeof media.id !== "string" || typeof media.url !== "string" || !definition.accept.includes(media.type))) throw new Error();
