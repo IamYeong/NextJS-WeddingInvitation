@@ -41,6 +41,15 @@ export class GoogleSheetsClient {
     return response.values ?? [];
   }
 
+  async getValuesBatch(ranges: string[]): Promise<string[][][]> {
+    const params = new URLSearchParams();
+    for (const range of ranges) params.append("ranges", `'${this.config.sheetName.replace(/'/g, "''")}'!${range}`);
+    const result = await this.request<{ valueRanges?: SheetValuesResponse[] }>(
+      `/${this.config.spreadsheetId}/values:batchGet?${params}`,
+    );
+    return ranges.map((_, index) => result.valueRanges?.[index]?.values ?? []);
+  }
+
   async updateValues(range: string, values: string[][], inputOption: "USER_ENTERED" | "RAW" = "USER_ENTERED") {
     await this.request(
       `/${this.config.spreadsheetId}/values/${this.getRange(range)}?valueInputOption=${inputOption}`,
@@ -85,7 +94,7 @@ export class GoogleSheetsClient {
     init: RequestInit = {},
   ): Promise<T> {
     const accessToken = await this.getAccessToken();
-    const response = await fetch(
+    let response = await fetch(
       `https://sheets.googleapis.com/v4/spreadsheets${path}`,
       {
         ...init,
@@ -98,10 +107,20 @@ export class GoogleSheetsClient {
       },
     );
 
+    // Only reads are retried: the result of a failed write may be ambiguous.
+    if (!init.method || init.method === "GET") {
+      for (let attempt = 0; attempt < 2 && [429, 500, 502, 503, 504].includes(response.status); attempt++) {
+        await new Promise(resolve => setTimeout(resolve, 500 * 2 ** attempt + Math.random() * 250));
+        response = await fetch(`https://sheets.googleapis.com/v4/spreadsheets${path}`, {
+          ...init, cache: "no-store", headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json", ...init.headers },
+        });
+      }
+    }
+
     if (!response.ok) {
       const message = await response.text();
 
-      throw new Error(`Google Sheets 요청에 실패했습니다. ${message}`);
+      throw new Error(`Google Sheets 요청에 실패했습니다 (${response.status}). ${message}`);
     }
 
     return (await response.json().catch(() => ({}))) as T;
