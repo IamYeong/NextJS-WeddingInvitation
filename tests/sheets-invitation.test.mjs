@@ -5,7 +5,7 @@ import { SheetsInvitationRepository } from '../server/data/google/invitation/rep
 function fake(initial = [], optionValues = []) {
   let values = initial, options = optionValues;
   return {
-    getValues: async range => range === 'A1:K1000' ? values : options,
+    getValuesBatch: async ranges => ranges.map(range => range === 'A1:K1000' ? values : options),
     batchUpdateValues: async updates => {
       assert.deepEqual(updates.map(item => item.range), ['A1:K1000', 'Q1:S1000']);
       values = updates[0].values;

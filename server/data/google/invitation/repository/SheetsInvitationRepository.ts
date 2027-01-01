@@ -12,7 +12,7 @@ const OPTIONS_RANGE = `P1:T${MAX_ROWS}`;
 const OPTIONS_HEADERS = ["section_id", "option", "value"];
 const LOADING_ID = "__loading__";
 const DURATION_OPTION = "writing_duration_ms";
-type ValuesClient = Pick<GoogleSheetsClient, "getValues" | "batchUpdateValues">;
+type ValuesClient = Pick<GoogleSheetsClient, "getValuesBatch" | "batchUpdateValues">;
 
 function checkOptionRows(rows: string[][]): void {
   if (rows.some(row => row[0] || row[4])) throw new Error("설정 테이블의 구분 열이 비어 있지 않습니다.");
@@ -37,7 +37,7 @@ export class SheetsInvitationRepository implements InvitationRepository {
   constructor(sheets: ValuesClient) { this.sheets = sheets; }
 
   async getPublished(): Promise<Invitation | null> {
-    const [rows, options] = await Promise.all([this.sheets.getValues(RANGE), this.sheets.getValues(OPTIONS_RANGE)]);
+    const [rows, options] = await this.sheets.getValuesBatch([RANGE, OPTIONS_RANGE]);
     checkOptionRows(options);
     if (!rows.some(row => row.some(Boolean))) {
       if (options.some(row => row.slice(1, 4).some(Boolean))) throw new Error("섹션 없이 표시 설정이 존재합니다.");
@@ -102,7 +102,7 @@ export class SheetsInvitationRepository implements InvitationRepository {
   }
 
   async publish(invitation: Invitation): Promise<void> {
-    const [existing, options] = await Promise.all([this.sheets.getValues(RANGE), this.sheets.getValues(OPTIONS_RANGE)]);
+    const [existing, options] = await this.sheets.getValuesBatch([RANGE, OPTIONS_RANGE]);
     if (existing.some(row => row.some(Boolean)) && HEADERS.some((value, index) => (existing[0]?.[index] ?? "") !== value)) {
       throw new Error("기존 database 데이터를 덮어쓰지 않도록 저장을 중단했습니다.");
     }
